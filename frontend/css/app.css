@@ -114,3 +114,7 @@ details.help[open] summary { margin-bottom: 4px; }
 /* Header kept in view while a grid scrolls under it (delivery grid). */
 .sticky-head { position: sticky; top: -4px; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 4px;
   background: var(--color-bg); box-shadow: 0 6px 6px -6px color-mix(in srgb, var(--color-neutral-900) 25%, transparent); }
+/* On laptops the panel is a centered dialog rather than a sheet from the bottom edge. */
+[data-device="laptop"] .sheet { left: 50%; right: auto; bottom: auto; top: 22vh; width: min(480px, calc(100% - 40px)); transform: translateX(-50%);
+  border-radius: 16px; padding-bottom: 18px; animation: none; }
+[data-device="laptop"] .sheet-grip { display: none; }

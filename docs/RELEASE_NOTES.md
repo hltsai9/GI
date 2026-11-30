@@ -5,6 +5,50 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-11-30
+
+### Phone: full count could not be saved; tapping a number now selects it
+- **Problem reported:** on a phone, saving a full count showed no confirmation, so it could never be submitted.
+- **Cause:** the confirmation used the browser's own pop-up (`confirm()`). Some phone browsers, and browsers inside other apps, block it or never show it; the save then silently did nothing.
+- **Fix:**
+  - The confirmation is now the app's own panel. On phones it slides up from the bottom, with **Save** and **Cancel** and a line saying what will happen; on laptops it is a small centered dialog.
+  - The same change applies to **Receive › History › Void delivery**, which had the same problem.
+  - A new frontend check makes sure the browser's pop-ups are not used again.
+- **Delivery entry:** tapping a box that already has a number selects the number, so typing replaces it. The same goes for the quantity box ("one line at a time"), Full count and Correct stock.
+- Tested here: on an iPhone-sized screen with touch, the 12 is selected on tap and typing 7 replaces it; a spot check saves through the new panel. Checked on a laptop. 75 backend tests and the frontend checks pass (1 new).
+
+## 2026-11-25
+
+### "White" and "WHITE" are the same
+- **Answered:** the 5,093 barcodes with "rows that disagree" were mostly the same color written with other capitals (`White` / `WHITE`).
+- **Decision:** GI now treats type, color, size and level values as the same whatever their capitals or surrounding spaces. Values are still stored as Oracle wrote them; barcodes stay exact (`ABC` and `abc` remain different garments). This applies to:
+  - the barcode master's latest rows: same values in other capitals are one version, not a tie;
+  - matching a scan against the barcode master;
+  - the rows of one scan: rows differing only in capitals are one version, not a conflict;
+  - the Data quality list "Barcodes with conflicting values".
+- **Also fixed, found while checking this:** a scan spelled `White` stayed "held, value not mapped" forever when the mapped value was `WHITE`. The database already stored both spellings as one Oracle value, so it couldn't be mapped separately either. Any spelling of a mapped value now counts.
+- **Your existing data is cleaned up once, by itself, when the new version starts:**
+  - ties that only differed in capitals are dropped;
+  - scans waiting for the barcode master are decided again;
+  - rows held because of another spelling are released.
+  - The pod log shows `values re-checked without capitals: …` with the counts.
+  - The rows-that-disagree list then keeps only the real differences.
+- Database: migration `004` (no table changes; it triggers the clean-up). No drop.
+- Tested here: 75 backend tests pass (2 new). One existing test changed: it expected `white` / `WHITE` to be a conflict.
+
+### Barcode master: rows at the same latest RECTIME
+- **Asked:** the upload reported "5,093 with two rows at the same latest RECTIME, not used". Identical rows should count as one, and different ones should be pointed out.
+- **Answer:** identical rows already counted as one (checked again here, also across split files that overlap). The 5,093 barcodes really have different type, color or size in their latest rows. Letter case counts as a difference ("White" and "WHITE").
+- **New: Settings › Data quality › Barcode master: rows that disagree.**
+  - Lists each such barcode with its `RECTIME` and every version, the latest 100 on the page; **Download CSV** has all of them.
+  - GI still uses none of these versions until a newer row for the barcode arrives.
+  - Settings › Import points to the list.
+- **To see the versions of the barcodes already loaded, upload the barcode master again** (the parts you split are fine). Before this change GI kept only one of the versions, so the list can't show the others until they are read again.
+- Database: migration `003` (runs by itself; no drop).
+- A new frontend check makes sure every script file parses. A typo in one file blanked the page during this work; it was caught before committing.
+- On your question about a run left "running" after a crash: nothing runs then (the import lock is freed when the pod dies). The run can be marked failed by hand, and the file uploaded again.
+- Tested here: 73 backend tests pass (1 new) and the frontend checks pass (1 new). Checked on an iPhone-sized screen. The demo data was refreshed.
+
 ## 2026-11-24
 
 ### Barcode master: large files no longer crash GI; daily read takes only new rows

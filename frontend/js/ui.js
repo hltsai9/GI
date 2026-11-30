@@ -46,7 +46,7 @@ export function Dropdown({ label, value, options, onChange, id = '' }) {
 export const QtyField = ({ label, value, onChange, placeholder, id }) =>
   h('label', { class: 'qty' },
     h('span', { class: 'dd-label' }, label),
-    h('input', { id, inputmode: 'numeric', value, placeholder, onInput: (e) => onChange(e.target.value.replace(/\D/g, '')) }));
+    h('input', { id, inputmode: 'numeric', value, placeholder, onFocus: selectAll, onInput: (e) => onChange(e.target.value.replace(/\D/g, '')) }));
 
 export const Stepper = ({ value, onChange, step = 1, min = 0, label, size = 17, width = 40 }) => [
   h('button', { type: 'button', class: 'btn btn-secondary btn-icon stepbtn', 'aria-label': `decrease ${label}`, onClick: () => onChange(Math.max(min, value - step)) }, '−'),
@@ -127,3 +127,28 @@ export function Sheet({ title, onClose, children }) {
 /** Help text folded away behind "How this works" (it stays open while the page updates). */
 export const Help = (...children) => HelpAs('How this works', ...children);
 export const HelpAs = (summary, ...children) => h('details', { class: 'help' }, h('summary', null, summary), h('div', { class: 'note' }, children));
+
+/** A button that asks first, in the app's own panel (not the browser's confirm(), which some phone browsers and
+ *  in-app browsers block or never show, so the action silently never happened). */
+export function ConfirmButton({ id, label, question, detail, confirmLabel, onConfirm, disabled, cls = 'btn btn-primary', style }) {
+  const [open, setOpen] = state(`confirm:${id}`, false);
+  return [
+    h('button', { type: 'button', class: cls, disabled, style, onClick: () => setOpen(true) }, label),
+    open && Sheet({ title: question, onClose: () => setOpen(false), children: [
+      detail && h('div', { class: 'note', style: { fontSize: 14 } }, detail),
+      h('div', { style: { display: 'flex', gap: 8, marginTop: 4 } },
+        h('button', { type: 'button', class: 'btn btn-primary', style: { minHeight: 48, flex: 1, fontSize: 15 }, onClick: () => { setOpen(false); onConfirm(); } }, confirmLabel),
+        h('button', { type: 'button', class: 'btn btn-secondary', style: { minHeight: 48, flex: 1, fontSize: 15 }, onClick: () => setOpen(false) }, 'Cancel')),
+    ] }),
+  ];
+}
+
+/** onFocus for number boxes: selects what is there, so typing replaces it. The selection is made just after the
+ *  tap, because on phones the tap itself would otherwise put the cursor back and undo it. */
+export const selectAll = (e) => {
+  const el = e.target;
+  setTimeout(() => {
+    if (document.activeElement !== el) return;
+    try { el.setSelectionRange(0, el.value.length); } catch { el.select(); }
+  }, 0);
+};
