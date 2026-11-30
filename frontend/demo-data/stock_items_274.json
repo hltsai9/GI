@@ -1,1 +1,1 @@
-{"id":274,"on_hand":0,"min_qty":null,"garment":"Gown","color":"Other","size":"3XLG","location":"P2","status":"not_stocked","issuedToday":0,"lastDelivery":null}
+{"id":274,"on_hand":4,"min_qty":2,"garment":"Hood","color":"Other","size":"MED","location":"P1","status":"plenty","issuedToday":0,"lastDelivery":{"at":"2026-11-30T13:40:00.000Z","qty":5}}

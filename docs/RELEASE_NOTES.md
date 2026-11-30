@@ -7,6 +7,15 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Data quality: repeated scans the barcode master decided are no longer listed as conflicts
+- **Asked:** "Barcodes with conflicting values" still listed many barcodes the barcode master had already fixed.
+- **Answer:** the list showed every value a barcode was ever seen with, including the extra rows of repeated scans the barcode master had already decided. Those scans are settled: the matching row counted, the other did not.
+- **Change (supersedes the 2026-11-24 decision to keep both lists as they were):** repeated scans the barcode master decided are no longer listed. The list now shows only:
+  - repeated scans still **waiting** for the barcode master (also in "Waiting for the barcode master");
+  - barcodes whose **different scans** were counted with different values, e.g. size M last week and size L this week. The barcode master did not change these, because each scan came as a single row.
+- The CSV download follows the same rule. In the demo the list went from 43 barcodes to 0; all of them had been decided.
+- Tested here: 75 backend tests pass (one test now also checks that a decided scan leaves the list).
+
 ### Company pipeline: frontend checks before the build
 - **Asked:** are GI's tests suitable for the company CI pipeline? Answer: yes, with notes.
   - The frontend checks (7, a few seconds) need only Node.js.

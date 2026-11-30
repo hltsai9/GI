@@ -197,12 +197,13 @@ def unregistered_barcodes(conn: Connection, limit: int | None = None, find: str 
 
 def _conflict_candidates(conn: Connection) -> list[str]:
     """Barcodes seen with more than one type / color / size: from the issues themselves (read from the
-    ix_issue_barcode_values index only) and from rows of the same scan that were recorded as conflicts."""
+    ix_issue_barcode_values index only) and from rows of the same scan that were recorded as conflicts, unless the
+    barcode master already decided that scan (settled; 2026-11-30)."""
     found = {r["b"] for r in rows(conn, """SELECT suit_barcode AS b FROM issue_import GROUP BY suit_barcode
                                             HAVING COUNT(DISTINCT LOWER(TRIM(suit_type)) COLLATE utf8mb4_bin, LOWER(TRIM(suit_color)) COLLATE utf8mb4_bin, LOWER(TRIM(suit_size)) COLLATE utf8mb4_bin) > 1""")}
     found |= {r["b"] for r in rows(conn, """SELECT DISTINCT ii.suit_barcode AS b FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id
-                                             WHERE LOWER(TRIM(k.suit_type)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_type)) COLLATE utf8mb4_bin OR LOWER(TRIM(k.suit_color)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_color)) COLLATE utf8mb4_bin
-                                                OR LOWER(TRIM(k.suit_size)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_size)) COLLATE utf8mb4_bin""")}
+                                             WHERE NOT (ii.conflict <=> 'resolved') AND (LOWER(TRIM(k.suit_type)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_type)) COLLATE utf8mb4_bin OR LOWER(TRIM(k.suit_color)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_color)) COLLATE utf8mb4_bin
+                                                OR LOWER(TRIM(k.suit_size)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_size)) COLLATE utf8mb4_bin)""")}
     return sorted(found)
 
 
@@ -210,7 +211,7 @@ def conflicting_barcodes(conn: Connection, limit: int | None = None) -> list[dic
     """Barcodes seen with more than one SUIT_TYPE / SUIT_COLOR / SUIT_SIZE combination. A barcode means one
     garment, so these show suit master problems (a barcode re-used or re-labelled). Includes rows that were not
     counted because the same barcode and INSERT_TIME was already imported with other values (same scan,
-    issue_import_conflict; "notCounted"). Unregistered rows (GOWN / OTHER / OTHER) are included: a barcode
+    issue_import_conflict; "notCounted"), except scans the barcode master already decided: those are settled. Unregistered rows (GOWN / OTHER / OTHER) are included: a barcode
     that is sometimes unregistered and sometimes not shows a registration that came later. Values are compared
     without capitals and surrounding spaces ("White" is "WHITE"; decided 2026-11-25). The details are read only for the candidate barcodes, so the cost stays small
     however many issues there are. `limit`: only the barcodes with the most issues."""
@@ -226,7 +227,8 @@ def conflicting_barcodes(conn: Connection, limit: int | None = None) -> list[dic
                    SELECT ii.suit_barcode, k.suit_type, k.suit_color, k.suit_size, k.suit_level,
                           IF((k.suit_type, k.suit_color, k.suit_size) IN (SELECT suit_type, suit_color, suit_size FROM dq_pattern), 'incomplete', 'complete'),
                           ii.insert_time, ii.issued_at, k.times, 1
-                     FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id WHERE ii.suit_barcode IN ({ph})"""
+                     FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id
+                    WHERE ii.suit_barcode IN ({ph}) AND NOT (ii.conflict <=> 'resolved')"""
         rs = rows(conn, f"""SELECT s.suit_barcode AS barcode, s.suit_type, s.suit_color, s.suit_size, MAX(s.quality) AS quality,
                                    SUM(s.times) AS times, MAX(s.not_counted) AS not_counted, MIN(s.not_counted) AS all_not_counted,
                                    MIN(s.insert_time) AS first_insert_time, MAX(s.insert_time) AS last_insert_time,
