@@ -16,10 +16,20 @@ test('index.html preloads every module', () => {
 });
 
 test('every module parses as an ES module (a syntax error blanks the whole page)', async () => {
+  // Checked as a .mjs copy, which every Node version reads as a module (no command-line option needed).
   const { spawnSync } = await import('node:child_process');
-  for (const m of modules) {
-    const r = spawnSync(process.execPath, ['--experimental-default-type=module', '--check', join(root, m)], { encoding: 'utf8' });
-    assert.equal(r.status, 0, `${m}: ${r.stderr.split('\n').slice(0, 4).join('\n')}`);
+  const { mkdtempSync, copyFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'gi-parse-'));
+  try {
+    for (const m of modules) {
+      const copy = join(dir, m.replace(/\//g, '_').replace(/\.js$/, '.mjs'));
+      copyFileSync(join(root, m), copy);
+      const r = spawnSync(process.execPath, ['--check', copy], { encoding: 'utf8' });
+      assert.equal(r.status, 0, `${m}: ${r.stderr.split('\n').slice(0, 4).join('\n')}`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

@@ -7,6 +7,11 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Fix: the GitHub Pages demo stopped updating
+- **Problem reported:** the "Demo on GitHub Pages" action failed (since 2026-11-25), so the online demo was not updated.
+- **Cause:** the new frontend check that every script file parses used a Node.js option (`--experimental-default-type`) that the Node.js on GitHub's machines doesn't accept. The app itself was fine; only the check could not run there.
+- **Fix:** the check now parses a `.mjs` copy of each file, which every Node.js version reads as a module without any option. It still catches a typo (tested by adding one on purpose).
+
 ### Phone: full count could not be saved; tapping a number now selects it
 - **Problem reported:** on a phone, saving a full count showed no confirmation, so it could never be submitted.
 - **Cause:** the confirmation used the browser's own pop-up (`confirm()`). Some phone browsers, and browsers inside other apps, block it or never show it; the save then silently did nothing.
