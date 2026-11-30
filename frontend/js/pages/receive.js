@@ -1,7 +1,7 @@
 import { h, state, flash, load, reload } from '../dom.js';
 import { api, fmtNum, fmtToday, fmtWhen, newKey } from '../api.js';
 import { ph } from '../icons.js';
-import { attempt, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Msg, PageHead, QtyField, Seg, Stepper } from '../ui.js';
+import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Msg, PageHead, QtyField, selectAll, Seg, Stepper } from '../ui.js';
 
 const DRAFT_KEY = 'gi.deliveryDraft';
 const FORM_KEY = 'gi.receiveForm'; // the last garment, color, size, location and quantity used on this device
@@ -199,7 +199,7 @@ tg.rows.map((r) => h('div', { style: { display: 'grid', gridTemplateColumns: col
           return h('input', {
             class: 'input num entry-cell', inputmode: 'numeric', enterkeyhint: 'next', 'aria-label': `${r.size} ${color}`,
             value: v ? String(v) : '', placeholder: '·',
-            onInput: (e) => setQty(r.sizeId, c.colorId, e.target.value.replace(/\D/g, '')), onKeyDown: next,
+            onFocus: selectAll, onInput: (e) => setQty(r.sizeId, c.colorId, e.target.value.replace(/\D/g, '')), onKeyDown: next,
             style: { minHeight: 48, textAlign: 'center', fontWeight: 600, fontSize: 18, padding: '6px 2px',
               background: v ? 'var(--color-accent-100)' : null, borderColor: v ? 'var(--color-accent)' : null },
           });
@@ -279,8 +279,9 @@ function History({ canEdit }) {
           editable && h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
             h('button', { class: 'btn btn-primary', disabled: !changed, onClick: () => save(d), style: { minHeight: 44 } }, 'Save correction'),
             h('button', { class: 'btn btn-ghost', onClick: () => setOpen(null), style: { minHeight: 44 } }, 'Cancel'),
-            h('button', { class: 'btn btn-ghost', onClick: () => confirm('Void this delivery? All its items are taken out of stock.') && save(d, true),
-              style: { minHeight: 44, marginLeft: 'auto', color: 'var(--color-accent-2-700)' } }, 'Void delivery'))));
+            ConfirmButton({ id: `void.${d.id}`, cls: 'btn btn-ghost', style: { minHeight: 44, marginLeft: 'auto', color: 'var(--color-accent-2-700)' },
+              label: 'Void delivery', question: 'Void this delivery?', detail: 'All its items are taken out of stock. This cannot be undone.',
+              confirmLabel: 'Void delivery', onConfirm: () => save(d, true) }))));
     }),
     h('div', { class: 'note', style: { paddingTop: 6 } }, 'Open a delivery to fix a wrong count. Saving changes stock by the difference and keeps a note of the change.'));
 }

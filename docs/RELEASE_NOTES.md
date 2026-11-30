@@ -5,6 +5,18 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-11-30
+
+### Phone: full count could not be saved; tapping a number now selects it
+- **Problem reported:** on a phone, saving a full count showed no confirmation, so it could never be submitted.
+- **Cause:** the confirmation used the browser's own pop-up (`confirm()`). Some phone browsers, and browsers inside other apps, block it or never show it; the save then silently did nothing.
+- **Fix:**
+  - The confirmation is now the app's own panel. On phones it slides up from the bottom, with **Save** and **Cancel** and a line saying what will happen; on laptops it is a small centered dialog.
+  - The same change applies to **Receive › History › Void delivery**, which had the same problem.
+  - A new frontend check makes sure the browser's pop-ups are not used again.
+- **Delivery entry:** tapping a box that already has a number selects the number, so typing replaces it. The same goes for the quantity box ("one line at a time"), Full count and Correct stock.
+- Tested here: on an iPhone-sized screen with touch, the 12 is selected on tap and typing 7 replaces it; a spot check saves through the new panel. Checked on a laptop. 75 backend tests and the frontend checks pass (1 new).
+
 ## 2026-11-25
 
 ### "White" and "WHITE" are the same

@@ -1,7 +1,7 @@
 import { h, state, flash, load, reload } from '../dom.js';
 import { api, apiUpload, authHeaders, DEMO, DEV_USERS, demoFetch, fmtNum, fmtWhen, unlockAdmin } from '../api.js';
 import { ph } from '../icons.js';
-import { attempt, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Help, HelpAs, Msg, PageHead, Seg, Warn } from '../ui.js';
+import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Help, HelpAs, Msg, PageHead, selectAll, Seg, Warn } from '../ui.js';
 
 // Who can use each section; a section is hidden from everyone else (the server checks the same rules).
 const VIEWS = [
@@ -109,7 +109,7 @@ function CorrectStock(meta, canEdit) {
       h('div', { class: 'field' },
         h('label', { for: 'counted' }, 'Counted on the shelf'),
         h('input', { id: 'counted', class: 'input num', inputmode: 'numeric', placeholder: String(sys), value: f.counted,
-          onInput: (e) => setF({ ...f, counted: e.target.value.replace(/\D/g, '') }), style: { minHeight: 56, fontSize: 28, fontWeight: 600 } }))),
+          onFocus: selectAll, onInput: (e) => setF({ ...f, counted: e.target.value.replace(/\D/g, '') }), style: { minHeight: 56, fontSize: 28, fontWeight: 600 } }))),
     h('div', { style: { fontSize: 15, color: diff ? 'var(--color-accent-2-700)' : 'var(--color-neutral-700)' } },
       diff === null ? 'Enter what is on the shelf.' : diff === 0 ? 'Matches the system.' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} — stock will be set to ${counted}`),
     Dropdown({ label: 'Reason', value: f.reason, onChange: (v) => setF({ ...f, reason: v }), options: REASONS }),
@@ -183,14 +183,18 @@ function FullCount(meta, canEdit) {
         colors.map((c) => {
           const k = `${typeId}|${c.id}|${s.id}`;
           return h('input', { class: 'input num', inputmode: 'numeric', 'aria-label': `${s.code} ${c.name}`, value: counts[k] ?? '',
-            onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }), style: { minHeight: 44, textAlign: 'center', fontWeight: 600, fontSize: 16, padding: '6px 2px' } });
+            onFocus: selectAll, onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }), style: { minHeight: 44, textAlign: 'center', fontWeight: 600, fontSize: 16, padding: '6px 2px' } });
         })))),
     h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
       h('div', { style: { flex: 1, fontSize: 13, color: 'var(--color-neutral-700)' } }, `${entries.length} items entered`),
-      h('button', {
-        class: 'btn btn-primary', style: { minHeight: 48, fontSize: 15, padding: '0 22px' }, disabled: !canEdit || (!!started && !entries.length),
-        onClick: () => confirm(started ? 'Save the full spot check?' : 'Save the starting count? This can only be done once per location.') && save(),
-      }, started ? 'Save spot check' : 'Save starting count')),
+      ConfirmButton({
+        id: 'count.save', style: { minHeight: 48, fontSize: 15, padding: '0 22px' }, disabled: !canEdit || (!!started && !entries.length),
+        label: started ? 'Save spot check' : 'Save starting count',
+        question: started ? 'Save the full spot check?' : 'Save the starting count?',
+        detail: started ? `The ${entries.length} ${entries.length === 1 ? 'item' : 'items'} entered set stock to what you counted; the unregistered count for this location goes back to 0.`
+          : `Stock for this location starts from these counts (empty boxes count as 0). This can only be done once per location.`,
+        confirmLabel: started ? 'Save spot check' : 'Save starting count', onConfirm: save,
+      })),
   ];
 }
 
