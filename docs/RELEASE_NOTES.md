@@ -7,6 +7,16 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Company pipeline: frontend checks before the build
+- **Asked:** are GI's tests suitable for the company CI pipeline? Answer: yes, with notes.
+  - The frontend checks (7, a few seconds) need only Node.js.
+  - The backend tests (75, about 8 s) need a throwaway MariaDB next to them, and one of them needs changing to run without MariaDB's root user.
+- **Decision:** start with the frontend checks.
+- **`deploy/azure-pipelines.yml` now has a Test stage before Build.** It installs Node.js 22 on the agent (`NodeTool@0`; variable `nodeVersion`) and runs the frontend checks. The results appear under the run's **Tests** tab.
+- **If a check fails, the image is not built or deployed.**
+- **For your agents:** `NodeTool@0` downloads Node.js. If the agents can't reach nodejs.org, remove that step when Node.js 22+ is already installed, or point it at the company's tool cache. The Kubernetes guide has this in its troubleshooting table.
+- Copy the Test stage into your company pipeline if you use your own template.
+
 ### Fix: the GitHub Pages demo stopped updating
 - **Problem reported:** the "Demo on GitHub Pages" action failed (since 2026-11-25), so the online demo was not updated.
 - **Cause:** the new frontend check that every script file parses used a Node.js option (`--experimental-default-type`) that the Node.js on GitHub's machines doesn't accept. The app itself was fine; only the check could not run there.
