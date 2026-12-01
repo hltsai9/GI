@@ -314,7 +314,7 @@ def data_quality(conn: Connection, days: int) -> dict:
     return {"perDay": [{**r, "day": r["day"].isoformat()} for r in per_day],
             "unregisteredBarcodes": unregistered_barcodes(conn, UNREGISTERED_SHOWN),
             "unregisteredTotal": totals["n"], "unregisteredExcluded": totals["excluded"],
-            # Only the count: the list itself is in the CSV download (decided 2026-12-01).
+            # Only the count: the list itself is in the CSV download (decided 2026-11-30).
             "conflictingTotal": len(_conflict_candidates(conn)),
             "waiting": waiting_scans(conn, WAITING_SHOWN), **_master_counts(conn),
             "masterTies": master_ties(conn, TIES_SHOWN), "masterTiesTotal": _tie_count(conn),
