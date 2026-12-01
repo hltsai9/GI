@@ -339,5 +339,5 @@ All open questions are tracked as a checklist in [`TODO.md`](./TODO.md).
 - No reversals / cancellations: issues are not made by mistake.
 - v1 garment types: gowns, hoods, boots; more may follow after the first release.
 - `INSERT_TIME` is an Oracle `DATE` column (seconds, no time zone stored).
-- A barcode whose different scans came with different values keeps its history: each scan stays counted with the values it came with; the barcode master does not rewrite past scans (decided 2026-12-01). Data quality offers these barcodes as a CSV download only.
+- A barcode whose different scans came with different values keeps its history: each scan stays counted with the values it came with; the barcode master does not rewrite past scans (decided 2026-11-30). Data quality offers these barcodes as a CSV download only.
 - Type, color, size and level values are the same whatever their capitals or surrounding spaces ("White" = "WHITE"), in the value mapping, the barcode master and when comparing the rows of a scan (decided 2026-11-25). Barcodes stay exact.

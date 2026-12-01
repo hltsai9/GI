@@ -5,7 +5,7 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
-## 2026-12-01
+## 2026-11-30
 
 ### Data quality: conflicting values as a download only; history kept
 - **Decision:** a barcode whose different scans came with different values keeps its history. Each scan stays counted with the values it came with; the barcode master does not rewrite past scans or past stock.
@@ -19,8 +19,6 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
   2. **Both locations vs one.** Summary adds P1 and P2; the Daily grid shows one location. **Fix:** the grid's total now says which location ("−127 issued at P1"), and the note under the grid says that Stock › Summary adds both.
   3. **Hidden sizes or colors.** The grid's total only added up the cells it showed, so issues of a size or color hidden in Settings › Sizes & colors were missing. **Fix:** the total now includes them, with a note saying how many.
 - Tested here: 76 backend tests pass (1 new) and the frontend checks pass. Checked on an iPhone-sized screen.
-
-## 2026-11-30
 
 ### Data quality: repeated scans the barcode master decided are no longer listed as conflicts
 - **Asked:** "Barcodes with conflicting values" still listed many barcodes the barcode master had already fixed.
