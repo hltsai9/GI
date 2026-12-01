@@ -37,7 +37,9 @@ can go live on different days.
    type, color, size and location Oracle uses to GI's. Set test areas to **Ignore**. Until a value is mapped, the
    issues that use it wait and don't count.
 4. **Full count (starting count)** — *Settings › Full count* (floor staff), at a quiet moment:
-   - Put away and enter the morning delivery first (*Receive*), so it is on the shelves when you count.
+   - Count when no delivery is half put away: either shelve the morning delivery **and** enter it in *Receive*
+     before you count, or count first and shelve and enter it afterwards. (Counting a delivery that is also entered
+     after the count would add it twice; entering one before the count that isn't on the shelves would lose it.)
    - Choose the location (P1 or P2). Count **everything** on the shelves and enter the numbers for **Gowns, Hoods
      and Boots** (switch at the top). Empty boxes count as 0.
    - Set **Counting finished at** to the time you finished counting, then **Save starting count** and confirm.

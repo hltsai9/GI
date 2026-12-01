@@ -12,7 +12,7 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
   1. sizes and colors;
   2. issue data (barcode master first, then issues);
   3. Oracle values;
-  4. the full count (starting count), with the morning delivery put away and entered first;
+  4. the full count (starting count). Count when no delivery is half put away: either shelve and enter the morning delivery before counting, or count first and enter it after. The guide's wording was made clearer after a question.
   5. minimums: how to set them, what turns pink or grey, and the default of 2 for items first created by a delivery;
   6. a final check.
 - It also covers the daily routine afterwards and the two-week trial alongside the manual count.
