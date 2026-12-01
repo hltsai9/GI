@@ -303,7 +303,7 @@ function DataQuality(meta, canEdit) {
         h('td', { style: right }, v.total ? ((v.incomplete / v.total) * 100).toFixed(1) : '0'))))),
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 } },
       h('h4', { style: { margin: 0 } }, 'Unregistered barcodes ', h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(total)} for the vendor to register${leftOut ? ` · ${fmtNum(leftOut)} left out` : ''}`)),
-      h('button', { class: 'btn btn-secondary', onClick: () => download('/data-quality/unregistered.csv', 'unregistered-barcodes.csv'), style: { minHeight: 44 } }, 'Download CSV')),
+      h('button', { class: 'btn btn-secondary', onClick: () => download('/data-quality/unregistered.xlsx', 'unregistered-barcodes.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
     h('input', { class: 'input', placeholder: 'Find a barcode', 'aria-label': 'Find a barcode', value: find, onInput: (e) => setFind(e.target.value), style: { minHeight: 44, maxWidth: 360 } }),
     h('table', { class: 'table num stack' },
       h('thead', null, h('tr', null, h('th', null, 'Barcode'), h('th', { style: right }, 'Times'),
@@ -325,11 +325,11 @@ function DataQuality(meta, canEdit) {
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 8 } },
       h('h4', { style: { margin: 0 } }, 'Barcodes with conflicting values ',
         h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(conflictTotal)} ${conflictTotal === 1 ? 'barcode' : 'barcodes'}`)),
-      h('button', { class: 'btn btn-secondary', disabled: !conflictTotal, onClick: () => download('/data-quality/conflicts.csv', 'barcodes-with-conflicting-values.csv'), style: { minHeight: 44 } }, 'Download CSV')),
-    Help('The same barcode was issued with different type, color or size. The history is kept: each scan stays counted with the values it came with (decided 2026-11-30). In the CSV, each combination is listed with how often and when it was seen. "unregistered" marks GOWN / OTHER / OTHER rows; a barcode that is unregistered first and complete later was registered in between. "same scan, not counted" marks rows with the same barcode and INSERT_TIME as another row that the barcode master has not decided yet (see Waiting for the barcode master). Repeated scans the barcode master already decided are settled and not listed here.'),
-    // The list itself is only in the CSV (decided 2026-11-30): the history stays as it is, so there is nothing to act on here.
+      h('button', { class: 'btn btn-secondary', disabled: !conflictTotal, onClick: () => download('/data-quality/conflicts.xlsx', 'barcodes-with-conflicting-values.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
+    Help('The same barcode was issued with different type, color or size. The history is kept: each scan stays counted with the values it came with (decided 2026-11-30). In the Excel file, each combination is listed with how often and when it was seen. "unregistered" marks GOWN / OTHER / OTHER rows; a barcode that is unregistered first and complete later was registered in between. "same scan, not counted" marks rows with the same barcode and INSERT_TIME as another row that the barcode master has not decided yet (see Waiting for the barcode master). Repeated scans the barcode master already decided are settled and not listed here.'),
+    // The list itself is only in the download (decided 2026-11-30): the history stays as it is, so there is nothing to act on here.
     h('div', { class: 'note' }, conflictTotal
-      ? 'Download the CSV to see each barcode with its values, how often and when each was seen.'
+      ? 'Download the Excel file to see each barcode with its values, how often and when each was seen.'
       : data ? 'None: every barcode always came with the same type, color and size.' : ''),
     WaitingForMaster(data),
     MasterTies(data, download),
@@ -344,7 +344,7 @@ function MasterTies(data, download) {
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 8 } },
       h('h4', { style: { margin: 0 } }, 'Barcode master: rows that disagree ',
         h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(total)} barcodes`)),
-      h('button', { class: 'btn btn-secondary', disabled: !total, onClick: () => download('/data-quality/master-ties.csv', 'barcode-master-rows-that-disagree.csv'), style: { minHeight: 44 } }, 'Download CSV')),
+      h('button', { class: 'btn btn-secondary', disabled: !total, onClick: () => download('/data-quality/master-ties.xlsx', 'barcode-master-rows-that-disagree.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
     Help('The barcode master has two or more rows for these barcodes at the same, latest RECTIME, with a different type, color or size, so GI cannot tell which is right and does not use them: their repeated scans wait, and their empty values are not filled. Rows that are exactly the same count once. Letter case counts as a difference (White and WHITE). A newer row for the barcode settles it.'),
     list.length
       ? h('table', { class: 'table num stack' },
@@ -355,7 +355,7 @@ function MasterTies(data, download) {
           h('td', { 'data-label': 'Versions' }, h('div', { style: { display: 'flex', flexDirection: 'column' } }, t.versions.map((v) => h('div', { style: { whiteSpace: 'pre' } },
             [v.type, v.color, v.size].map((x) => x || '(empty)').join(' / ')))))))))
       : h('div', { class: 'note' }, data ? 'None: every barcode has one latest version.' : ''),
-    total > list.length && h('div', { class: 'note' }, `Showing the ${fmtNum(list.length)} latest; Download CSV has all ${fmtNum(total)}.`),
+    total > list.length && h('div', { class: 'note' }, `Showing the ${fmtNum(list.length)} latest; Download Excel has all ${fmtNum(total)}.`),
   ];
 }
 

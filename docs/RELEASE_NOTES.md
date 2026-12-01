@@ -7,6 +7,15 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Data quality downloads are Excel files: 16-digit barcodes stay exact
+- **Problem reported:** the unregistered-barcode CSV, opened in Excel, didn't show the real barcodes. Excel reads a 16-digit barcode as a number, shows it as `2.39960000264108E+15` and drops the last digit.
+- **Fix:** the **Download** buttons on Settings › Data quality now give an **Excel file (.xlsx)**. It covers unregistered barcodes, barcodes with conflicting values, and barcode master rows that disagree.
+  - Barcodes are text cells, so Excel shows every digit (and spaces, exactly as stored).
+  - Counts are real numbers, so they can be summed and sorted.
+  - Times are in Phoenix time, the header row stays in view, and the columns fit their contents.
+- GI writes these files itself, with no new package in the image. The CSV versions still exist at the same addresses, for scripts.
+- Tested here: 79 backend tests pass (1 new; it reads a downloaded file back with an Excel library and checks that `2399600002641084` keeps all 16 digits). Also downloaded from the page on an iPhone-sized screen.
+
 ### Admin tools for test entries: delete a test delivery, reset a starting count
 - **Receive › History › Delete test delivery (admin):** removes a delivery completely, as if it had never been entered: its lines, any correction or void, and their entries in the stock history. Stock of its items is recalculated.
   - For a real delivery that was wrong, **Void delivery** is still the way: it keeps the record.

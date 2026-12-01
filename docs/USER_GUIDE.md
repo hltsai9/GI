@@ -75,7 +75,7 @@ use Receive › History instead.
 
 ### Data quality — Settings › Data quality
 Garments issued with an unregistered barcode, per day, and the list of those barcodes for the vendor to register
-(**Download CSV**). A barcode that is only bad data can be **left out** of the issued numbers.
+(**Download Excel**: barcodes keep all their digits). A barcode that is only bad data can be **left out** of the issued numbers.
 
 ## Admin
 

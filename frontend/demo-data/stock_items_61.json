@@ -1,1 +1,1 @@
-{"id":61,"on_hand":7,"min_qty":4,"garment":"Hood","color":"Black","size":"XLG","location":"P1","status":"plenty","issuedToday":1,"lastDelivery":{"at":"2026-11-30T13:40:00.000Z","qty":5}}
+{"id":61,"on_hand":7,"min_qty":4,"garment":"Hood","color":"Black","size":"XLG","location":"P1","status":"plenty","issuedToday":0,"lastDelivery":{"at":"2026-11-28T13:40:00.000Z","qty":5}}

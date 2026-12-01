@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from . import xlsx
 from .auth import HttpError, User, current_user, require_role, unlock_admin
 from .config import config
 from .db import connect, db_reachable, execute, one, rows, with_named_lock
@@ -29,7 +30,7 @@ from .importing.csv_upload import parse as parse_csv
 from .importing.importer import poll, sweep, sync_master, sync_status, upload_master_file
 from .ledger import invariant_violations
 from .services import counts, deliveries, settings, stock, trends
-from .timeutil import iso, now_utc, to_db
+from .timeutil import iso, now_utc, parse_iso, to_db, utc_to_local
 
 log = logging.getLogger("gi")
 
@@ -338,6 +339,41 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
                 w.writerow([t["barcode"], t["rectime"] or "", v["type"], v["color"], v["size"]])
         return Response(out.getvalue(), media_type="text/csv",
                         headers={"content-disposition": 'attachment; filename="barcode-master-rows-that-disagree.csv"'})
+
+    # Excel versions of the downloads: barcodes are text cells, so Excel shows all 16 digits (a CSV opened in Excel
+    # turns them into rounded numbers). Times in Phoenix time, as on the page.
+    def _phx(v: str | None) -> str:
+        return utc_to_local(parse_iso(v), config.SITE_TIMEZONE)[:16] if v else ""
+
+    def _excel(name: str, sheet: str, header: list[str], data: list[list]) -> Response:
+        return Response(xlsx.workbook(sheet, header, data), media_type=xlsx.MEDIA_TYPE,
+                        headers={"content-disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/api/data-quality/unregistered.xlsx", dependencies=[user])
+    def unregistered_xlsx():
+        with connect() as c:
+            lst = settings.unregistered_barcodes(c)
+        return _excel("unregistered-barcodes.xlsx", "Unregistered barcodes",
+                      ["Barcode", "Times issued", "First scan (Phoenix)", "Last scan (Phoenix)", "Locations", "Left out"],
+                      [[b["barcode"], int(b["times"]), _phx(b["first_seen"]), _phx(b["last_seen"]), b["locations"] or "",
+                        "yes" if b["excluded"] else ""] for b in lst])
+
+    @app.get("/api/data-quality/conflicts.xlsx", dependencies=[user])
+    def conflicts_xlsx():
+        with connect() as c:
+            lst = settings.conflicting_barcodes(c)
+        return _excel("barcodes-with-conflicting-values.xlsx", "Conflicting values",
+                      ["Barcode", "Type", "Color", "Size", "Times seen", "Counted", "First scan (Phoenix)", "Last scan (Phoenix)", "Locations"],
+                      [[b["barcode"], k["type"], k["color"], k["size"], int(k["times"]), "no (same scan as another row)" if k["notCounted"] else "yes",
+                        k["first_insert_time"][:16], k["last_insert_time"][:16], k["locations"] or ""] for b in lst for k in b["combinations"]])
+
+    @app.get("/api/data-quality/master-ties.xlsx", dependencies=[user])
+    def master_ties_xlsx():
+        with connect() as c:
+            lst = barcode_master.ties(c)
+        return _excel("barcode-master-rows-that-disagree.xlsx", "Rows that disagree",
+                      ["Barcode", "RECTIME", "Type", "Color", "Size"],
+                      [[t["barcode"], t["rectime"] or "none", v["type"], v["color"], v["size"]] for t in lst for v in t["versions"]])
 
     # ---- Import status and admin
     @app.get("/api/sync/status", dependencies=[user])

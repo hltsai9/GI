@@ -198,3 +198,30 @@ def test_conflict_count_and_daily_grid_totals_with_a_hidden_size():
         g = stock.stock_grid(c, ids["type"]["GOWN"], ids["loc"]["P1"], day="2026-11-19")
     assert g["totals"]["issued"] == 2                                                  # still counted in the total
     assert sum(cell["issued"] for r in g["rows"] for cell in r["cells"]) == 0         # though no cell shows them
+
+
+def test_excel_downloads_keep_16_digit_barcodes_exactly():
+    import io
+    openpyxl = pytest.importorskip("openpyxl")
+    setup_rows()
+    import_csv((HEADER + csv_line("2399600002641084", "2026-11-19 10:00:00", "OTHER", "OTHER")
+                + csv_line("2399600002641084", "2026-11-19 11:00:00", "OTHER", "OTHER")).encode())
+    c = TestClient(build_app_())
+    r = c.get("/api/data-quality/unregistered.xlsx", headers={"x-dev-user": "dev-lead"})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/vnd.openxmlformats")
+    ws = openpyxl.load_workbook(io.BytesIO(r.content)).active
+    rows_ = list(ws.iter_rows(values_only=True))
+    assert rows_[0] == ("Barcode", "Times issued", "First scan (Phoenix)", "Last scan (Phoenix)", "Locations", "Left out")
+    got = {row[0]: row for row in rows_[1:]}
+    assert got["2399600002641084"][1] == 2                          # a text cell with all 16 digits, and a real number
+    assert ws["A2"].data_type == "s" and ws["A2"].number_format == "@"
+    assert " X  12" in got and "x  12" in got                       # spaces and case kept exactly
+    assert got["2399600002641084"][3] == "2026-11-19 11:00"          # Phoenix time
+    for path in ("/api/data-quality/conflicts.xlsx", "/api/data-quality/master-ties.xlsx"):
+        r = c.get(path, headers={"x-dev-user": "dev-lead"})
+        assert r.status_code == 200 and openpyxl.load_workbook(io.BytesIO(r.content)).active["A1"].value == "Barcode"
+
+
+def build_app_():
+    from gi.app import build_app
+    return build_app()
