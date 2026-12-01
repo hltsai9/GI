@@ -32,7 +32,7 @@ export function Settings(p) {
     h('div', { class: 'p-body', style: view === 'values' ? { gap: 'var(--space-6)' } : undefined },
       view === 'values' && Values(p.meta, true), // only shown to roles that may change it
       view === 'correct' && CorrectStock(p.meta, true),
-      view === 'count' && FullCount(p.meta, true),
+      view === 'count' && FullCount(p.meta, true, p.me.role === 'admin'),
       view === 'oracle' && OracleValues(p.meta, p.me.role === 'admin'),
       view === 'quality' && DataQuality(p.meta, lead),
       view === 'import' && ImportStatus(p.me.role === 'admin'),
@@ -134,7 +134,7 @@ const phoenixToIso = (local) => new Date(`${local}:00-07:00`).toISOString();
 const nowPhoenixLocal = () => new Date(Date.now() - 7 * 3600_000).toISOString().slice(0, 16);
 
 /** Starting count (ADJ-05) or a full spot check that also clears the unregistered count (DQ-06). */
-function FullCount(meta, canEdit) {
+function FullCount(meta, canEdit, isAdmin) {
   const starts = load('/starting-counts');
   const [locId, setLocId] = state('count.loc', meta.locations[0].id);
   const [typeId, setTypeId] = state('count.type', meta.types[0].id);
@@ -158,6 +158,14 @@ function FullCount(meta, canEdit) {
       await api('/corrections', { method: 'POST', json: { reason: 'spot_check', locationId: locId, items, clearUnregistered: true } });
       setSaved('Full spot check · unregistered count reset to 0');
     }
+    setCounts({});
+    reload('/starting-counts', '/stock', '/corrections', '/trends');
+  });
+  // Admin, for test sites: undo this location's full count, so a new starting count can be entered.
+  const locCode = meta.locations.find((l) => l.id === locId)?.code;
+  const reset = () => attempt('count', async () => {
+    const r = await api(`/starting-counts/${locId}`, { method: 'DELETE' });
+    setSaved(`${locCode}: starting count reset · ${r.issuesWaiting} issues wait for a new starting count`);
     setCounts({});
     reload('/starting-counts', '/stock', '/corrections', '/trends');
   });
@@ -195,6 +203,11 @@ function FullCount(meta, canEdit) {
           : `Stock for this location starts from these counts (empty boxes count as 0). This can only be done once per location.`,
         confirmLabel: started ? 'Save spot check' : 'Save starting count', onConfirm: save,
       })),
+    isAdmin && started && h('div', { style: { display: 'flex', justifyContent: 'flex-end' } },
+      ConfirmButton({ id: `count.reset.${locId}`, cls: 'btn btn-ghost', style: { minHeight: 44, color: 'var(--color-accent-2-700)', fontSize: 13.5 },
+        label: `Reset ${locCode} starting count (admin)`, question: `Reset the starting count for ${locCode}?`,
+        detail: `For test sites. ${locCode}'s starting count, spot checks and stock corrections are removed, and its issues wait for a new starting count. Deliveries and the other location are not touched. Then enter a new starting count here.`,
+        confirmLabel: 'Reset starting count', onConfirm: reset })),
   ];
 }
 

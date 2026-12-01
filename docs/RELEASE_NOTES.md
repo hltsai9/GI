@@ -7,6 +7,14 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Admin tools for test entries: delete a test delivery, reset a starting count
+- **Receive › History › Delete test delivery (admin):** removes a delivery completely, as if it had never been entered: its lines, any correction or void, and their entries in the stock history. Stock of its items is recalculated.
+  - For a real delivery that was wrong, **Void delivery** is still the way: it keeps the record.
+- **Settings › Full count › Reset P1 / P2 starting count (admin):** undoes a location's full count. It removes the location's starting count, spot checks and stock corrections, and its issues wait for a new starting count. Deliveries, Oracle issues and the other location are not touched. A new starting count can then be entered as usual.
+- Both are admin-only (the server refuses everyone else) and ask to confirm in the app's own panel. Both are recorded in the change log (`audit_log`, action `delete`; migration `005`, runs by itself).
+- The user guide's admin section describes both.
+- Tested here: 78 backend tests pass (2 new: lead refused, stock correct afterwards, a new starting count works after a reset). Tried on an iPhone-sized screen as lead and admin.
+
 ### User guide for the people trying GI
 - New **[USER_GUIDE.md](./USER_GUIDE.md)**, linked from the README. It is written for the people using GI, not for IT, and covers:
   - the first time on a phone (choosing your role, the Admin passcode);

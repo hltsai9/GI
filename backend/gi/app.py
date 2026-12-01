@@ -178,6 +178,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         with connect() as c:
             return deliveries.list_deliveries(c, limit)
 
+    @app.delete("/api/deliveries/{delivery_id}")
+    def delete_delivery(delivery_id: int, u: User = admin):
+        """Admin only: removes a test delivery completely (stock is recalculated)."""
+        return deliveries.delete_delivery(delivery_id, u.id)
+
     @app.post("/api/deliveries/{delivery_id}/correction")
     def correct_delivery(delivery_id: int, body: deliveries.CorrectionInput, u: User = floor_or_lead):
         return deliveries.correct_delivery(delivery_id, body, u.id)
@@ -210,6 +215,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
     def get_starting_counts():
         with connect() as c:
             return counts.starting_counts(c)
+
+    @app.delete("/api/starting-counts/{location_id}")
+    def reset_starting_count(location_id: int, u: User = admin):
+        """Admin only: undoes a location's full count (test sites)."""
+        return counts.reset_starting_count(location_id, u.id)
 
     @app.post("/api/starting-counts", status_code=201)
     def post_starting_count(body: counts.StartingCountInput, u: User = floor_or_lead):

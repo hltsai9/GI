@@ -83,6 +83,10 @@ Garments issued with an unregistered barcode, per day, and the list of those bar
   see the last imports, and check the **alerts** (mark them checked once handled).
 - **Settings › Oracle values:** map each value Oracle uses (garment type, color, size, location) to GI's. New values
   appear at the top; issues with an unmapped value wait until it is mapped.
+- **Clearing test entries (test site):** in **Receive › History**, open a delivery and tap **Delete test delivery
+  (admin)** to remove it completely; stock is recalculated. In **Settings › Full count**, **Reset P1 (or P2) starting
+  count (admin)** undoes that location's full count, so a new starting count can be entered. Both ask to confirm.
+  For a real delivery that was wrong, use **Void delivery** instead.
 - Before people start: map the Oracle values, upload the barcode master and the issues, and make sure each location
   has its **starting count**. Until then, issues show in Trends but don't change stock.
 
