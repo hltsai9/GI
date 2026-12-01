@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta
 
 from pydantic import BaseModel, Field
@@ -144,5 +145,41 @@ def correct_delivery(delivery_id: int, inp: CorrectionInput, user_id: int, now: 
         apply_movements(conn, [Movement(l["stock_item_id"], l["delta"], received_at, "delivery_correction", user_id=user_id,
                                         delivery_line_id=l["id"], delivery_correction_id=dc.lastrowid) for l in changes])
         return {"id": dc.lastrowid, "totalDelta": total, "voided": voided}
+
+    return with_tx(work)
+
+
+def _recount(conn: Connection, item_ids: list[int]) -> None:
+    """Sets on_hand of these items to the sum of their ledger entries (after entries were removed)."""
+    for i in range(0, len(item_ids), 500):
+        chunk = item_ids[i:i + 500]
+        execute(conn, f"""UPDATE stock_item si SET on_hand = (SELECT COALESCE(SUM(l.delta), 0) FROM ledger_entry l WHERE l.stock_item_id = si.id)
+                           WHERE si.id IN ({marks(len(chunk))})""", chunk)
+
+
+def delete_delivery(delivery_id: int, user_id: int) -> dict:
+    """Admin, for test entries: removes a delivery completely (its lines, corrections or void, and their stock
+    history entries) and recalculates the stock of its items, as if it had never been entered. Recorded in the
+    audit log. For a real delivery that was wrong, Void keeps the record instead."""
+    def work(conn: Connection) -> dict:
+        d = one(conn, "SELECT id, received_at, status FROM delivery WHERE id = ? FOR UPDATE", [delivery_id])
+        if not d:
+            raise HttpError(404, "delivery not found")
+        lines = rows(conn, "SELECT id, stock_item_id, qty_current FROM delivery_line WHERE delivery_id = ?", [delivery_id])
+        items = sorted({ln["stock_item_id"] for ln in lines})
+        if items:
+            rows(conn, f"SELECT id FROM stock_item WHERE id IN ({marks(len(items))}) ORDER BY id FOR UPDATE", items)
+        execute(conn, """DELETE FROM ledger_entry WHERE delivery_line_id IN (SELECT id FROM delivery_line WHERE delivery_id = ?)
+                            OR delivery_correction_id IN (SELECT id FROM delivery_correction WHERE delivery_id = ?)""", [delivery_id, delivery_id])
+        execute(conn, "DELETE FROM delivery_correction WHERE delivery_id = ?", [delivery_id])
+        execute(conn, "DELETE FROM delivery_line WHERE delivery_id = ?", [delivery_id])
+        execute(conn, "DELETE FROM delivery WHERE id = ?", [delivery_id])
+        _recount(conn, items)
+        execute(conn, "DELETE FROM daily_snapshot")
+        execute(conn, "INSERT INTO audit_log (user_id, entity, entity_id, action, before_json) VALUES (?,?,?,?,?)",
+                [user_id, "delivery", str(delivery_id), "delete",
+                 json.dumps({"receivedAt": iso(from_db(d["received_at"])), "status": d["status"], "lines": len(lines),
+                             "items": sum(ln["qty_current"] for ln in lines)})])
+        return {"id": delivery_id, "lines": len(lines)}
 
     return with_tx(work)

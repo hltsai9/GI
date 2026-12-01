@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Literal
 
@@ -130,3 +131,32 @@ def starting_counts(conn: Connection) -> list[dict]:
                          FROM location l LEFT JOIN starting_count sc ON sc.location_id = l.id LEFT JOIN app_user u ON u.id = sc.entered_by
                         ORDER BY l.id""")
     return [{"locationId": r["location_id"], "location": r["code"], "asOf": iso(r["as_of"]), "enteredBy": r["entered_by"]} for r in rs]
+
+
+def reset_starting_count(location_id: int, user_id: int) -> dict:
+    """Admin, for test sites: undoes a location's full count. Removes its starting count, the spot checks and
+    corrections made on top of it, and the issues counted against it (they wait for a new starting count again),
+    then recalculates the location's stock. Deliveries, Oracle issues and the other location are not touched.
+    Recorded in the audit log."""
+    def work(conn: Connection) -> dict:
+        sc = one(conn, "SELECT as_of FROM starting_count WHERE location_id = ? FOR UPDATE", [location_id])
+        if not sc:
+            raise HttpError(404, "this location has no starting count")
+        items = [r["id"] for r in rows(conn, "SELECT id FROM stock_item WHERE location_id = ? ORDER BY id FOR UPDATE", [location_id])]
+        execute(conn, """DELETE le FROM ledger_entry le JOIN stock_item si ON si.id = le.stock_item_id
+                          WHERE si.location_id = ? AND le.kind IN ('starting_count', 'stock_correction', 'issue', 'issue_correction')""", [location_id])
+        corrections = execute(conn, """DELETE sc FROM stock_correction sc JOIN stock_item si ON si.id = sc.stock_item_id
+                                        WHERE si.location_id = ?""", [location_id]).rowcount
+        back = execute(conn, "UPDATE issue_import SET status = 'before_start' WHERE location_id = ? AND status = 'applied'", [location_id]).rowcount
+        execute(conn, "DELETE FROM starting_count WHERE location_id = ?", [location_id])
+        for i in range(0, len(items), 500):
+            chunk = items[i:i + 500]
+            execute(conn, f"""UPDATE stock_item si SET on_hand = (SELECT COALESCE(SUM(l.delta), 0) FROM ledger_entry l WHERE l.stock_item_id = si.id)
+                               WHERE si.id IN ({marks(len(chunk))})""", chunk)
+        execute(conn, "DELETE FROM daily_snapshot")
+        execute(conn, "INSERT INTO audit_log (user_id, entity, entity_id, action, before_json) VALUES (?,?,?,?,?)",
+                [user_id, "starting_count", str(location_id), "delete",
+                 json.dumps({"asOf": iso(sc["as_of"]), "corrections": corrections, "issuesBack": back})])
+        return {"locationId": location_id, "corrections": corrections, "issuesWaiting": back}
+
+    return with_tx(work)

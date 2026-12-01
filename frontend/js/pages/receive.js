@@ -45,7 +45,7 @@ export function Receive({ meta, me }) {
     PageHead({ kicker: view === 'new' ? `Receive · ${fmtToday()}` : 'Receive · history', title: view === 'new' ? 'Off truck' : 'Past deliveries' }),
     h('div', { class: 'p-seg' },
       Seg({ label: 'Receive view', value: view, onChange: setView, options: [{ value: 'new', label: 'New delivery' }, { value: 'history', label: 'History' }] })),
-    view === 'new' ? NewDelivery({ meta, canPost }) : History({ canEdit: canPost }),
+    view === 'new' ? NewDelivery({ meta, canPost }) : History({ canEdit: canPost, isAdmin: me.role === 'admin' }),
   ];
 }
 
@@ -221,7 +221,7 @@ tg.rows.map((r) => h('div', { style: { display: 'grid', gridTemplateColumns: col
 
 const sign = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
 
-function History({ canEdit }) {
+function History({ canEdit, isAdmin }) {
   const { data, error } = load('/deliveries?limit=30');
   const [open, setOpen] = state('history.open', null);
   const [draft, setDraft] = state('history.draft', {});
@@ -231,6 +231,15 @@ function History({ canEdit }) {
   const save = (d, voidAll = false) => attempt('history', async () => {
     const r = await api(`/deliveries/${d.id}/correction`, { method: 'POST', json: { void: voidAll, lines: Object.entries(draft).map(([lineId, qty]) => ({ lineId: Number(lineId), qty })) } });
     setSaved(`${fmtWhen(d.receivedAt)} · stock ${sign(r.totalDelta)}`);
+    setOpen(null);
+    setDraft({});
+    reload('/deliveries', '/stock', '/trends');
+  });
+
+  // Admin, for test entries: removes the delivery completely, as if it had never been entered.
+  const remove = (d) => attempt('history', async () => {
+    await api(`/deliveries/${d.id}`, { method: 'DELETE' });
+    setSaved(`${fmtWhen(d.receivedAt)} · test delivery deleted, stock recalculated`);
     setOpen(null);
     setDraft({});
     reload('/deliveries', '/stock', '/trends');
@@ -281,7 +290,12 @@ function History({ canEdit }) {
             h('button', { class: 'btn btn-ghost', onClick: () => setOpen(null), style: { minHeight: 44 } }, 'Cancel'),
             ConfirmButton({ id: `void.${d.id}`, cls: 'btn btn-ghost', style: { minHeight: 44, marginLeft: 'auto', color: 'var(--color-accent-2-700)' },
               label: 'Void delivery', question: 'Void this delivery?', detail: 'All its items are taken out of stock. This cannot be undone.',
-              confirmLabel: 'Void delivery', onConfirm: () => save(d, true) }))));
+              confirmLabel: 'Void delivery', onConfirm: () => save(d, true) })),
+          isAdmin && h('div', { style: { display: 'flex', justifyContent: 'flex-end', paddingTop: 6 } },
+            ConfirmButton({ id: `delete.${d.id}`, cls: 'btn btn-ghost', style: { minHeight: 44, color: 'var(--color-accent-2-700)', fontSize: 13.5 },
+              label: 'Delete test delivery (admin)', question: 'Delete this delivery completely?',
+              detail: 'For test entries only. The delivery, its lines and any corrections are removed as if it had never been entered, and stock is recalculated. To cancel a real delivery, use Void instead.',
+              confirmLabel: 'Delete delivery', onConfirm: () => remove(d) }))));
     }),
     h('div', { class: 'note', style: { paddingTop: 6 } }, 'Open a delivery to fix a wrong count. Saving changes stock by the difference and keeps a note of the change.'));
 }

@@ -111,7 +111,7 @@ def store(conn: Connection, latest: dict[str, dict]) -> int:
 def ties(conn: Connection, limit: int | None = None) -> list[dict]:
     """Barcodes whose rows at the latest RECTIME disagree (type, color or size), with every version: GI does not
     use them until a newer row settles it. For the data quality page and its CSV."""
-    rs = rows(conn, f"""SELECT suit_barcode, suit_type, suit_color, suit_size, rectime, tie_values FROM barcode_master WHERE tied
+    rs = rows(conn, f"""SELECT suit_barcode, suit_type, suit_color, suit_size, rectime, tie_values FROM barcode_master WHERE tied = 1
                          ORDER BY rectime DESC, suit_barcode {'LIMIT ' + str(int(limit)) if limit else ''}""")
     return [{"barcode": r["suit_barcode"], "rectime": naive_str(r["rectime"]) if r["rectime"] else None,
              "versions": [{"type": a[0] or "", "color": a[1] or "", "size": a[2] or ""} for a in alts_of(r)]} for r in rs]

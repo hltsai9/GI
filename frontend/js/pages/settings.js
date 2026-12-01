@@ -32,7 +32,7 @@ export function Settings(p) {
     h('div', { class: 'p-body', style: view === 'values' ? { gap: 'var(--space-6)' } : undefined },
       view === 'values' && Values(p.meta, true), // only shown to roles that may change it
       view === 'correct' && CorrectStock(p.meta, true),
-      view === 'count' && FullCount(p.meta, true),
+      view === 'count' && FullCount(p.meta, true, p.me.role === 'admin'),
       view === 'oracle' && OracleValues(p.meta, p.me.role === 'admin'),
       view === 'quality' && DataQuality(p.meta, lead),
       view === 'import' && ImportStatus(p.me.role === 'admin'),
@@ -76,45 +76,96 @@ const REASONS = [
 ];
 const ICON_BY_GARMENT = { Gown: 'gown', Hood: 'hood', Boots: 'boot' };
 
+/** Stock correction as a size × color grid (ADJ-02..04): each box shows GI's number in grey; type what is on the
+ *  shelf where it differs. Several items, also of other garments or locations, are saved together with one reason. */
 function CorrectStock(meta, canEdit) {
-  const colors = meta.colors.filter((c) => c.active);
-  const sizes = meta.sizes.filter((s) => s.active);
-  const [f, setF] = state('correct.form', () => ({ garmentTypeId: meta.types[0].id, colorId: colors[0].id, sizeId: sizes[0].id, locationId: meta.locations[0].id, counted: '', reason: 'spot_check', note: '' }));
-  const grid = load(`/stock/grid?garmentTypeId=${f.garmentTypeId}&locationId=${f.locationId}`, 'correct.grid');
+  const [typeId, setTypeId] = state('correct.type', meta.types[0].id);
+  const [locId, setLocId] = state('correct.loc', meta.locations[0].id);
+  const [counts, setCounts] = state('correct.counts', {}); // "loc|type|color|size" → counted (text)
+  const [reason, setReason] = state('correct.reason', 'spot_check');
+  const [note, setNote] = state('correct.note', '');
   const log = load('/corrections');
   const [more, setMore] = state('correct.more', false);
   const [saved, setSaved] = flash('correct.saved');
-  const sizeCode = sizes.find((s) => s.id === f.sizeId)?.code;
-  const sys = grid.data?.rows.find((r) => r.size === sizeCode)?.cells.find((c) => c.colorId === f.colorId)?.onHand ?? 0;
-  const counted = f.counted === '' ? null : Number(f.counted);
-  const pick = (k) => (v) => setF({ ...f, [k]: v, counted: '' });
-  const diff = counted === null ? null : counted - sys;
+  const gridPath = (t, l) => `/stock/grid?garmentTypeId=${t}&locationId=${l}`;
+  const grid = load(gridPath(typeId, locId), 'correct.grid');
+  const keyOf = (l, t, c, z) => `${l}|${t}|${c}|${z}`;
+  const typeName = (t) => meta.types.find((x) => x.id === t)?.name ?? '';
+  const locName = (l) => meta.locations.find((x) => x.id === l)?.code ?? '';
+  // What GI has for a key (from that garment and location's grid, loaded when it was shown).
+  const systemOf = (l, t, c, z) => load(gridPath(t, l)).data?.rows.find((r) => r.sizeId === z)?.cells.find((x) => x.colorId === c)?.onHand ?? 0;
+  const changes = Object.entries(counts).filter(([, v]) => v !== '').map(([k, v]) => {
+    const [l, t, c, z] = k.split('|').map(Number);
+    return { k, l, t, c, z, counted: Number(v), system: systemOf(l, t, c, z) };
+  }).filter((x) => x.counted !== x.system);
+  const next = (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const cells = [...document.querySelectorAll('.correct-cell')];
+    cells[cells.indexOf(e.target) + 1]?.focus();
+  };
   const save = () => attempt('correct', async () => {
-    await api('/corrections', { method: 'POST', json: { reason: f.reason, note: f.note || undefined, locationId: f.locationId, items: [{ garmentTypeId: f.garmentTypeId, colorId: f.colorId, sizeId: f.sizeId, qty: counted }] } });
-    setSaved(`${sys} → ${counted}`);
-    setF({ ...f, counted: '' });
+    const byLoc = new Map();
+    for (const x of changes) byLoc.set(x.l, [...(byLoc.get(x.l) ?? []), { garmentTypeId: x.t, colorId: x.c, sizeId: x.z, qty: x.counted }]);
+    let n = 0;
+    for (const [l, items] of byLoc) {
+      const r = await api('/corrections', { method: 'POST', json: { reason, note: note || undefined, locationId: l, items } });
+      n += r.changed.length;
+    }
+    setSaved(`${n} ${n === 1 ? 'item' : 'items'} corrected`);
+    setCounts({});
+    setNote('');
     reload('/stock', '/corrections', '/trends');
   });
+  const g = grid.data;
+  const cols = `52px repeat(${g?.colors.length || 1}, minmax(0, 1fr))`;
+  const sizeCode = (z) => meta.sizes.find((x) => x.id === z)?.code ?? '';
+  const colorName = (c) => meta.colors.find((x) => x.id === c)?.name ?? '';
   return [
     Warn('Only for when the system count is wrong. To fix a delivery, use Receive › History instead. Every correction is logged.'),
     saved && Msg({ tag: 'Saved', text: saved }),
-    ErrorNote(errorOf('correct')),
-    h('div', { class: 'fields' },
-      Dropdown({ label: 'Garment', value: f.garmentTypeId, onChange: pick('garmentTypeId'), options: meta.types.map((t) => ({ value: t.id, label: t.code === 'BOOT' ? 'Boots' : t.name, icon: t.icon })) }),
-      Dropdown({ label: 'Color', value: f.colorId, onChange: pick('colorId'), options: colors.map((c) => ({ value: c.id, label: c.name })) }),
-      Dropdown({ label: 'Size', value: f.sizeId, onChange: pick('sizeId'), options: sizes.map((s) => ({ value: s.id, label: s.code })) }),
-      Dropdown({ label: 'Location', value: f.locationId, onChange: pick('locationId'), options: meta.locations.map((l) => ({ value: l.id, label: l.code })) })),
-    h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'end' } },
-      h('div', null, h('div', { style: { fontSize: 13, color: 'var(--color-neutral-700)' } }, 'In system'), h('div', { class: 'num', style: { fontSize: 40, lineHeight: 1.1, fontWeight: 600 } }, sys)),
-      h('div', { class: 'field' },
-        h('label', { for: 'counted' }, 'Counted on the shelf'),
-        h('input', { id: 'counted', class: 'input num', inputmode: 'numeric', placeholder: String(sys), value: f.counted,
-          onFocus: selectAll, onInput: (e) => setF({ ...f, counted: e.target.value.replace(/\D/g, '') }), style: { minHeight: 56, fontSize: 28, fontWeight: 600 } }))),
-    h('div', { style: { fontSize: 15, color: diff ? 'var(--color-accent-2-700)' : 'var(--color-neutral-700)' } },
-      diff === null ? 'Enter what is on the shelf.' : diff === 0 ? 'Matches the system.' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} — stock will be set to ${counted}`),
-    Dropdown({ label: 'Reason', value: f.reason, onChange: (v) => setF({ ...f, reason: v }), options: REASONS }),
-    f.reason === 'other' && h('input', { class: 'input', 'aria-label': 'Note', placeholder: 'Why the count was wrong', value: f.note, onInput: (e) => setF({ ...f, note: e.target.value }), style: { minHeight: 44 } }),
-    h('button', { class: 'btn btn-primary', disabled: !canEdit || counted === null || diff === 0 || (f.reason === 'other' && !f.note), onClick: save, style: { minHeight: 48, fontSize: 15 } }, 'Save correction'),
+    ErrorNote(grid.error ?? errorOf('correct')),
+    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 }, role: 'grid', 'aria-label': 'Counted on the shelf' },
+      // Pinned while the grid scrolls under it.
+      h('div', { class: 'sticky-head' },
+        h('div', { style: { display: 'flex', gap: 8 } },
+          Seg({ label: 'Correct garment', style: { flex: 1 }, optStyle: { padding: '7px 2px', gap: 4, fontSize: 13.5 }, value: typeId, onChange: setTypeId,
+            options: meta.types.map((t) => ({ value: t.id, label: t.plural, icon: t.icon })) }),
+          Seg({ label: 'Correct location', optStyle: { flex: 'none', padding: '7px 8px' }, value: locId, onChange: setLocId,
+            options: meta.locations.map((l) => ({ value: l.id, label: l.code })) })),
+        g && GridHead(g.colors, cols)),
+      g && g.rows.map((r) => h('div', { style: { display: 'grid', gridTemplateColumns: cols, gap: 4 } },
+        h('span', { class: 'grid-size' }, r.size),
+        r.cells.map((c) => {
+          const k = keyOf(locId, typeId, c.colorId, r.sizeId);
+          const v = counts[k] ?? '';
+          const differs = v !== '' && Number(v) !== c.onHand;
+          return h('input', {
+            class: 'input num correct-cell', inputmode: 'numeric', enterkeyhint: 'next', value: v, placeholder: c.stockItemId ? String(c.onHand) : '·',
+            'aria-label': `${r.size} ${colorName(c.colorId)}: GI has ${c.onHand}; counted on the shelf`,
+            onFocus: selectAll, onKeyDown: next, onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }),
+            style: { minHeight: 48, textAlign: 'center', fontWeight: 600, fontSize: 18, padding: '6px 2px',
+              background: differs ? 'var(--color-accent-2-100)' : null, borderColor: differs ? 'var(--color-accent-2-700)' : null },
+          });
+        })))),
+    h('div', { class: 'note' }, 'Grey numbers are what GI has. Type what is on the shelf only where it differs; Enter moves to the next box. You can switch garment or location and correct those too before saving.'),
+    changes.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column' } },
+      h('h6', { style: { margin: '0 0 4px', color: 'var(--color-neutral-700)' } }, `To correct · ${changes.length}`),
+      changes.map((x) => h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto 44px', gap: 8, alignItems: 'center', padding: '4px 0', fontSize: 14 } },
+        h('div', { style: { fontWeight: 600 } }, `${typeName(x.t)} · ${colorName(x.c)} · ${sizeCode(x.z)} · ${locName(x.l)}`),
+        h('div', { class: 'num', style: right }, `${x.system} → `, h('b', null, x.counted),
+          h('span', { style: { color: 'var(--color-accent-2-700)', marginLeft: 6 } }, `${x.counted > x.system ? '+' : '−'}${Math.abs(x.counted - x.system)}`)),
+        h('button', { type: 'button', class: 'btn btn-ghost btn-icon', 'aria-label': 'Remove', style: { minWidth: 44, minHeight: 44 },
+          onClick: () => { const c2 = { ...counts }; delete c2[x.k]; setCounts(c2); } }, '×')))),
+    Dropdown({ label: 'Reason', value: reason, onChange: setReason, options: REASONS }),
+    reason === 'other' && h('input', { class: 'input', 'aria-label': 'Note', placeholder: 'Why the count was wrong', value: note, onInput: (e) => setNote(e.target.value), style: { minHeight: 44 } }),
+    ConfirmButton({
+      id: 'correct.save', style: { minHeight: 48, fontSize: 15 }, disabled: !canEdit || !changes.length || (reason === 'other' && !note),
+      label: changes.length ? `Save ${changes.length} ${changes.length === 1 ? 'correction' : 'corrections'}` : 'Save corrections',
+      question: `Save ${changes.length} ${changes.length === 1 ? 'correction' : 'corrections'}?`,
+      detail: `Stock is set to what you counted (reason: ${REASONS.find((x) => x.value === reason)?.label}). Every correction is logged.`,
+      confirmLabel: 'Save', onConfirm: save,
+    }),
     h('div', { style: { display: 'flex', flexDirection: 'column', marginTop: 8 } },
       h('h6', { style: { margin: '0 0 4px', color: 'var(--color-neutral-700)' } }, 'Recent corrections'),
       log.data && !log.data.length && h('div', { class: 'note' }, 'No corrections yet.'),
@@ -134,7 +185,7 @@ const phoenixToIso = (local) => new Date(`${local}:00-07:00`).toISOString();
 const nowPhoenixLocal = () => new Date(Date.now() - 7 * 3600_000).toISOString().slice(0, 16);
 
 /** Starting count (ADJ-05) or a full spot check that also clears the unregistered count (DQ-06). */
-function FullCount(meta, canEdit) {
+function FullCount(meta, canEdit, isAdmin) {
   const starts = load('/starting-counts');
   const [locId, setLocId] = state('count.loc', meta.locations[0].id);
   const [typeId, setTypeId] = state('count.type', meta.types[0].id);
@@ -158,6 +209,14 @@ function FullCount(meta, canEdit) {
       await api('/corrections', { method: 'POST', json: { reason: 'spot_check', locationId: locId, items, clearUnregistered: true } });
       setSaved('Full spot check · unregistered count reset to 0');
     }
+    setCounts({});
+    reload('/starting-counts', '/stock', '/corrections', '/trends');
+  });
+  // Admin, for test sites: undo this location's full count, so a new starting count can be entered.
+  const locCode = meta.locations.find((l) => l.id === locId)?.code;
+  const reset = () => attempt('count', async () => {
+    const r = await api(`/starting-counts/${locId}`, { method: 'DELETE' });
+    setSaved(`${locCode}: starting count reset · ${r.issuesWaiting} issues wait for a new starting count`);
     setCounts({});
     reload('/starting-counts', '/stock', '/corrections', '/trends');
   });
@@ -195,6 +254,11 @@ function FullCount(meta, canEdit) {
           : `Stock for this location starts from these counts (empty boxes count as 0). This can only be done once per location.`,
         confirmLabel: started ? 'Save spot check' : 'Save starting count', onConfirm: save,
       })),
+    isAdmin && started && h('div', { style: { display: 'flex', justifyContent: 'flex-end' } },
+      ConfirmButton({ id: `count.reset.${locId}`, cls: 'btn btn-ghost', style: { minHeight: 44, color: 'var(--color-accent-2-700)', fontSize: 13.5 },
+        label: `Reset ${locCode} starting count (admin)`, question: `Reset the starting count for ${locCode}?`,
+        detail: `For test sites. ${locCode}'s starting count, spot checks and stock corrections are removed, and its issues wait for a new starting count. Deliveries and the other location are not touched. Then enter a new starting count here.`,
+        confirmLabel: 'Reset starting count', onConfirm: reset })),
   ];
 }
 
@@ -290,7 +354,7 @@ function DataQuality(meta, canEdit) {
         h('td', { style: right }, v.total ? ((v.incomplete / v.total) * 100).toFixed(1) : '0'))))),
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 } },
       h('h4', { style: { margin: 0 } }, 'Unregistered barcodes ', h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(total)} for the vendor to register${leftOut ? ` · ${fmtNum(leftOut)} left out` : ''}`)),
-      h('button', { class: 'btn btn-secondary', onClick: () => download('/data-quality/unregistered.csv', 'unregistered-barcodes.csv'), style: { minHeight: 44 } }, 'Download CSV')),
+      h('button', { class: 'btn btn-secondary', onClick: () => download('/data-quality/unregistered.xlsx', 'unregistered-barcodes.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
     h('input', { class: 'input', placeholder: 'Find a barcode', 'aria-label': 'Find a barcode', value: find, onInput: (e) => setFind(e.target.value), style: { minHeight: 44, maxWidth: 360 } }),
     h('table', { class: 'table num stack' },
       h('thead', null, h('tr', null, h('th', null, 'Barcode'), h('th', { style: right }, 'Times'),
@@ -312,11 +376,11 @@ function DataQuality(meta, canEdit) {
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 8 } },
       h('h4', { style: { margin: 0 } }, 'Barcodes with conflicting values ',
         h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(conflictTotal)} ${conflictTotal === 1 ? 'barcode' : 'barcodes'}`)),
-      h('button', { class: 'btn btn-secondary', disabled: !conflictTotal, onClick: () => download('/data-quality/conflicts.csv', 'barcodes-with-conflicting-values.csv'), style: { minHeight: 44 } }, 'Download CSV')),
-    Help('The same barcode was issued with different type, color or size. The history is kept: each scan stays counted with the values it came with (decided 2026-11-30). In the CSV, each combination is listed with how often and when it was seen. "unregistered" marks GOWN / OTHER / OTHER rows; a barcode that is unregistered first and complete later was registered in between. "same scan, not counted" marks rows with the same barcode and INSERT_TIME as another row that the barcode master has not decided yet (see Waiting for the barcode master). Repeated scans the barcode master already decided are settled and not listed here.'),
-    // The list itself is only in the CSV (decided 2026-11-30): the history stays as it is, so there is nothing to act on here.
+      h('button', { class: 'btn btn-secondary', disabled: !conflictTotal, onClick: () => download('/data-quality/conflicts.xlsx', 'barcodes-with-conflicting-values.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
+    Help('The same barcode was issued with different type, color or size. The history is kept: each scan stays counted with the values it came with (decided 2026-11-30). In the Excel file, each combination is listed with how often and when it was seen. "unregistered" marks GOWN / OTHER / OTHER rows; a barcode that is unregistered first and complete later was registered in between. "same scan, not counted" marks rows with the same barcode and INSERT_TIME as another row that the barcode master has not decided yet (see Waiting for the barcode master). Repeated scans the barcode master already decided are settled and not listed here.'),
+    // The list itself is only in the download (decided 2026-11-30): the history stays as it is, so there is nothing to act on here.
     h('div', { class: 'note' }, conflictTotal
-      ? 'Download the CSV to see each barcode with its values, how often and when each was seen.'
+      ? 'Download the Excel file to see each barcode with its values, how often and when each was seen.'
       : data ? 'None: every barcode always came with the same type, color and size.' : ''),
     WaitingForMaster(data),
     MasterTies(data, download),
@@ -331,7 +395,7 @@ function MasterTies(data, download) {
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 8 } },
       h('h4', { style: { margin: 0 } }, 'Barcode master: rows that disagree ',
         h('span', { style: { fontSize: 13, fontWeight: 400, color: 'var(--color-neutral-700)' } }, `· ${fmtNum(total)} barcodes`)),
-      h('button', { class: 'btn btn-secondary', disabled: !total, onClick: () => download('/data-quality/master-ties.csv', 'barcode-master-rows-that-disagree.csv'), style: { minHeight: 44 } }, 'Download CSV')),
+      h('button', { class: 'btn btn-secondary', disabled: !total, onClick: () => download('/data-quality/master-ties.xlsx', 'barcode-master-rows-that-disagree.xlsx'), style: { minHeight: 44 } }, 'Download Excel')),
     Help('The barcode master has two or more rows for these barcodes at the same, latest RECTIME, with a different type, color or size, so GI cannot tell which is right and does not use them: their repeated scans wait, and their empty values are not filled. Rows that are exactly the same count once. Letter case counts as a difference (White and WHITE). A newer row for the barcode settles it.'),
     list.length
       ? h('table', { class: 'table num stack' },
@@ -342,7 +406,7 @@ function MasterTies(data, download) {
           h('td', { 'data-label': 'Versions' }, h('div', { style: { display: 'flex', flexDirection: 'column' } }, t.versions.map((v) => h('div', { style: { whiteSpace: 'pre' } },
             [v.type, v.color, v.size].map((x) => x || '(empty)').join(' / ')))))))))
       : h('div', { class: 'note' }, data ? 'None: every barcode has one latest version.' : ''),
-    total > list.length && h('div', { class: 'note' }, `Showing the ${fmtNum(list.length)} latest; Download CSV has all ${fmtNum(total)}.`),
+    total > list.length && h('div', { class: 'note' }, `Showing the ${fmtNum(list.length)} latest; Download Excel has all ${fmtNum(total)}.`),
   ];
 }
 

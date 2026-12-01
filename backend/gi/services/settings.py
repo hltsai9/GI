@@ -287,7 +287,7 @@ TIES_SHOWN = 100
 
 
 def _tie_count(conn: Connection) -> int:
-    r = one(conn, "SELECT COUNT(*) AS n FROM barcode_master WHERE tied")
+    r = one(conn, "SELECT COUNT(*) AS n FROM barcode_master WHERE tied = 1")  # index ix_master_tied
     return int(r["n"]) if r else 0
 
 
@@ -296,7 +296,7 @@ def _master_counts(conn: Connection) -> dict:
                             COALESCE(SUM(conflict = 'resolved'), 0) AS decided,
                             COALESCE(SUM(missing_values IS NOT NULL AND status <> 'held_missing'), 0) AS filled,
                             COALESCE(SUM(missing_values IS NOT NULL), 0) AS empty
-                       FROM issue_import WHERE conflict IS NOT NULL OR missing_values IS NOT NULL""") or {}
+                       FROM issue_import WHERE needs_master = 1""") or {}  # indexed flag (migration 006)
     return {"waitingTotal": int(r.get("waiting") or 0), "decidedByMaster": int(r.get("decided") or 0),
             "filledFromMaster": int(r.get("filled") or 0), "emptyValueScans": int(r.get("empty") or 0)}
 

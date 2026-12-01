@@ -5,7 +5,68 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-01
+
+### Data quality page faster as issue history grows (step 1)
+- **Asked:** could the database be laid out so the Settings › Data quality queries run faster? A plan was made from measurements on a test database the size of about six months: 180,000 issues, 20,000 garments, a 240,000-row barcode master.
+  - Step 1 is indexes. Step 2, a per-barcode summary table, is not built yet.
+- **Step 1, done:** three additions, in migration `006` (runs by itself at start-up; about 3 s on six months of issues; no drop):
+  - "Unregistered per day" now reads only the chosen days: 39 → 19 ms.
+  - Barcode master "rows that disagree" (count and list) reads only those rows: 23 → 0.7 ms and 62 → 0.6 ms. Before, it read all 240,000 rows.
+  - The barcode master counts (decided, filled, waiting) read only the scans that needed the master, through a new stored flag: 27 → 1.3 ms. Before, they read every issue.
+- **Result on the test data:** the whole page went from about 260 ms to about 150 ms.
+- **Still growing with history:** the conflicting-values count still groups all issues (about 60 ms at six months, roughly double after a year). Step 2 would remove that.
+- Tested here: 79 backend tests pass.
+
+### Correct stock as a grid
+- **Settings › Correct stock** now works like the other grids, instead of four dropdowns for a single item:
+  - Choose the garment and location at the top. The grid shows every size and color in the same place, each box with **GI's number in grey**.
+  - Type what is on the shelf only where it differs (**Enter** moves to the next box). A changed box turns pink.
+  - The list under the grid shows each change ("7 → 5 −2"), with × to drop one. You can switch garment or location and add more before saving.
+  - One reason (and a note for Other) applies to all of them. **Save corrections** asks to confirm, then saves them together.
+  - The garment, location and color names stay pinned while scrolling. Recent corrections are listed below as before.
+- Requirement ADJ-02, the user guide and the UX plan (phase 4.3, now done) are updated.
+- Tested on an iPhone-sized screen: a gown at P1 and a hood at P2 corrected in one save; stock adds up afterwards.
+
 ## 2026-11-30
+
+### User guide: "How to start"
+- New section **How to start** in [USER_GUIDE.md](./USER_GUIDE.md) and on the shared guide page, in go-live order:
+  1. sizes and colors;
+  2. issue data (barcode master first, then issues);
+  3. Oracle values;
+  4. the full count (starting count). Count when no delivery is half put away: either shelve and enter the morning delivery before counting, or count first and enter it after. The guide's wording was made clearer after a question.
+  5. minimums: how to set them, what turns pink or grey, and the default of 2 for items first created by a delivery;
+  6. a final check.
+- It also covers the daily routine afterwards and the two-week trial alongside the manual count.
+
+### Data quality downloads are Excel files: 16-digit barcodes stay exact
+- **Problem reported:** the unregistered-barcode CSV, opened in Excel, didn't show the real barcodes. Excel reads a 16-digit barcode as a number, shows it as `2.39960000264108E+15` and drops the last digit.
+- **Fix:** the **Download** buttons on Settings › Data quality now give an **Excel file (.xlsx)**. It covers unregistered barcodes, barcodes with conflicting values, and barcode master rows that disagree.
+  - Barcodes are text cells, so Excel shows every digit (and spaces, exactly as stored).
+  - Counts are real numbers, so they can be summed and sorted.
+  - Times are in Phoenix time, the header row stays in view, and the columns fit their contents.
+- GI writes these files itself, with no new package in the image. The CSV versions still exist at the same addresses, for scripts.
+- Tested here: 79 backend tests pass (1 new; it reads a downloaded file back with an Excel library and checks that `2399600002641084` keeps all 16 digits). Also downloaded from the page on an iPhone-sized screen.
+
+### Admin tools for test entries: delete a test delivery, reset a starting count
+- **Receive › History › Delete test delivery (admin):** removes a delivery completely, as if it had never been entered: its lines, any correction or void, and their entries in the stock history. Stock of its items is recalculated.
+  - For a real delivery that was wrong, **Void delivery** is still the way: it keeps the record.
+- **Settings › Full count › Reset P1 / P2 starting count (admin):** undoes a location's full count. It removes the location's starting count, spot checks and stock corrections, and its issues wait for a new starting count. Deliveries, Oracle issues and the other location are not touched. A new starting count can then be entered as usual.
+- Both are admin-only (the server refuses everyone else) and ask to confirm in the app's own panel. Both are recorded in the change log (`audit_log`, action `delete`; migration `005`, runs by itself).
+- The user guide's admin section describes both.
+- Tested here: 78 backend tests pass (2 new: lead refused, stock correct afterwards, a new starting count works after a reset). Tried on an iPhone-sized screen as lead and admin.
+
+### User guide for the people trying GI
+- New **[USER_GUIDE.md](./USER_GUIDE.md)**, linked from the README. It is written for the people using GI, not for IT, and covers:
+  - the first time on a phone (choosing your role, the Admin passcode);
+  - what each role can do;
+  - floor staff: entering a delivery in the grid, fixing or voiding a delivery, the starting count and full spot check, correcting one item;
+  - the lead: Stock, Trends and Data quality;
+  - admins: imports, Oracle values, and what to set up before people start;
+  - a few things good to know.
+- The test site address is left as `<your GI address>`; fill it in before sharing.
+- Merged today: hltsai9/GI#15 (Stock summary per location, Data quality conflicts as CSV only, Daily grid totals, frontend checks in the company pipeline).
 
 ### Stock › Summary: in and out per location; no total, no days of cover
 - **Decision:** the summary no longer adds P1 and P2 together. Each location's big number now has **today's in and out for that location** under it: "↑ 105 in · ↓ 127 out". In is blue (deliveries, stock goes up), out is pink (issues, stock goes down), like elsewhere.
