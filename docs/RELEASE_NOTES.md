@@ -5,6 +5,18 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-01
+
+### Correct stock as a grid
+- **Settings › Correct stock** now works like the other grids, instead of four dropdowns for a single item:
+  - Choose the garment and location at the top. The grid shows every size and color in the same place, each box with **GI's number in grey**.
+  - Type what is on the shelf only where it differs (**Enter** moves to the next box). A changed box turns pink.
+  - The list under the grid shows each change ("7 → 5 −2"), with × to drop one. You can switch garment or location and add more before saving.
+  - One reason (and a note for Other) applies to all of them. **Save corrections** asks to confirm, then saves them together.
+  - The garment, location and color names stay pinned while scrolling. Recent corrections are listed below as before.
+- Requirement ADJ-02, the user guide and the UX plan (phase 4.3, now done) are updated.
+- Tested on an iPhone-sized screen: a gown at P1 and a hood at P2 corrected in one save; stock adds up afterwards.
+
 ## 2026-11-30
 
 ### User guide: "How to start"

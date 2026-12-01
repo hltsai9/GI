@@ -91,10 +91,12 @@ note of the change is kept. **Void delivery** takes all of it out of stock again
 - **Later (full spot check):** enter what is on the shelves and tap **Save spot check**. Items you leave empty keep
   their number. This also sets the location's *Unregistered* count back to 0.
 
-### Fix one item — Settings › Correct stock
-For when one item's number is wrong: choose garment, color, size and location, type what is **on the shelf**, pick
-a reason (Spot check, Damaged, Found, Miscount at delivery, Other) and tap **Save correction**. To fix a delivery,
-use Receive › History instead.
+### Fix one or more items — Settings › Correct stock
+For when GI's number is wrong for some items. Choose the garment and location at the top: the grid shows every
+size and color, each box with **GI's number in grey**. Type what is **on the shelf** only in the boxes that differ
+(**Enter** moves to the next box). The list under the grid shows each change ("12 → 10, −2"); you can switch garment
+or location and add more. Pick a reason (Spot check, Damaged, Found, Miscount at delivery, Other with a note) and tap
+**Save corrections**, then confirm. To fix a delivery, use Receive › History instead.
 
 ## Cleanroom lead
 

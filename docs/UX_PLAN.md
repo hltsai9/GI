@@ -109,7 +109,7 @@ Built as planned, with these choices:
 1. Settings home as a list of sections (one tap each), showing only the sections the user can use.
 2. Full count with progress ("Gowns ✓ · Hoods 40 % · Boots —"), totals per garment, and a review step before saving.
    Counts typed but not saved survive leaving the page.
-3. Correct stock: pick the item from the grid (tap a cell) instead of four dropdowns.
+3. Correct stock: pick the item from the grid (tap a cell) instead of four dropdowns. **Done 2026-12-01:** a grid of all sizes and colors with GI's number in grey; type the counted number where it differs.
 
 ### Decisions needed **(your call)**
 - ~~**Bottom navigation bar.**~~ **Decided 2026-11-24: yes.** The phone tab bar is now at the bottom of the screen.
