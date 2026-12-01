@@ -24,6 +24,41 @@ Works on a phone (the main way to use it) and on a laptop. On a phone the tabs a
 | **Admin** | Everything, plus importing files, mapping Oracle values and checking alerts |
 | **Viewer** | Look only |
 
+## How to start (go-live, once per location)
+
+Do these in order. Steps 1–3 are for the admin, step 4 for floor staff, step 5 for the cleanroom lead. P1 and P2
+can go live on different days.
+
+1. **Sizes and colors** — *Settings › Sizes & colors.* Check that the list matches what is on the shelves (add any
+   missing size or color; remove the ones you never use, they are only hidden).
+2. **Issue data** — *Settings › Import* (admin). Upload the **barcode master** export first, then the **issue
+   table** export. (With an Oracle connection this happens by itself every few minutes.)
+3. **Oracle values** — *Settings › Oracle values* (admin). Map every value at the top marked **New**: each garment
+   type, color, size and location Oracle uses to GI's. Set test areas to **Ignore**. Until a value is mapped, the
+   issues that use it wait and don't count.
+4. **Full count (starting count)** — *Settings › Full count* (floor staff), at a quiet moment:
+   - Put away and enter the morning delivery first (*Receive*), so it is on the shelves when you count.
+   - Choose the location (P1 or P2). Count **everything** on the shelves and enter the numbers for **Gowns, Hoods
+     and Boots** (switch at the top). Empty boxes count as 0.
+   - Set **Counting finished at** to the time you finished counting, then **Save starting count** and confirm.
+   - From that moment GI's stock for the location starts from your count: garments issued after that time reduce
+     it, deliveries add to it. This is done once per location; mistakes later are fixed with *Correct stock*.
+5. **Minimums** — *Stock › Grid* (cleanroom lead). For each garment and location, tap an item and set
+   **Alert below** with − / +. An item below its minimum turns pink (▼) and appears under **Reorder** on
+   *Stock › Summary*; below 1.5 × the minimum it shows grey (▽, close to minimum). Items first created by a delivery
+   start with a minimum of 2; items without a minimum never appear under Reorder.
+6. **Check it** — *Stock › Summary*: the numbers should match the shelves. *Settings › Import*: no alerts left
+   unchecked. *Settings › Data quality*: no scans waiting.
+
+### Every day after that
+- **Floor staff:** enter each delivery when it arrives (*Receive*). Fix a wrong one in *Receive › History*.
+- **Admin (test site without Oracle):** upload the latest issue export, and the barcode master when it changed.
+- **Cleanroom lead:** check **Reorder** on *Stock › Summary*; glance at *Trends*.
+- **From time to time:** a full spot check (*Settings › Full count*) brings the shelves and GI back in line and
+  clears the location's *Unregistered* count.
+- **Trial period:** keep the manual count for the first two weeks and compare it with GI daily; tell the project
+  owner about any difference.
+
 ## Floor staff
 
 ### Enter this morning's delivery — Receive
@@ -87,8 +122,7 @@ Garments issued with an unregistered barcode, per day, and the list of those bar
   (admin)** to remove it completely; stock is recalculated. In **Settings › Full count**, **Reset P1 (or P2) starting
   count (admin)** undoes that location's full count, so a new starting count can be entered. Both ask to confirm.
   For a real delivery that was wrong, use **Void delivery** instead.
-- Before people start: map the Oracle values, upload the barcode master and the issues, and make sure each location
-  has its **starting count**. Until then, issues show in Trends but don't change stock.
+- Before people start: see **How to start** above.
 
 ## Good to know
 - Numbers on screen refresh every minute; the issues come in every few minutes.

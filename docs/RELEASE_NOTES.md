@@ -7,6 +7,16 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### User guide: "How to start"
+- New section **How to start** in [USER_GUIDE.md](./USER_GUIDE.md) and on the shared guide page, in go-live order:
+  1. sizes and colors;
+  2. issue data (barcode master first, then issues);
+  3. Oracle values;
+  4. the full count (starting count), with the morning delivery put away and entered first;
+  5. minimums: how to set them, what turns pink or grey, and the default of 2 for items first created by a delivery;
+  6. a final check.
+- It also covers the daily routine afterwards and the two-week trial alongside the manual count.
+
 ### Data quality downloads are Excel files: 16-digit barcodes stay exact
 - **Problem reported:** the unregistered-barcode CSV, opened in Excel, didn't show the real barcodes. Excel reads a 16-digit barcode as a number, shows it as `2.39960000264108E+15` and drops the last digit.
 - **Fix:** the **Download** buttons on Settings › Data quality now give an **Excel file (.xlsx)**. It covers unregistered barcodes, barcodes with conflicting values, and barcode master rows that disagree.
