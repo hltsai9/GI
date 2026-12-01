@@ -231,13 +231,16 @@ function SizeColorGrid(meta) {
   const tg = g.data && trimGrid(g.data, (c) => !!(c.stockItemId || c.delivered || c.issued), showAll);
   const cols = `44px repeat(${tg?.colors.length || 1}, minmax(0, 1fr))`;
   const cellsAll = g.data?.rows.flatMap((r) => r.cells) ?? [];
-  const tot = (k) => cellsAll.reduce((a, c) => a + (c[k] ?? 0), 0);
+  // The server's totals include sizes and colors hidden in Settings, so they match Stock › Summary for this location.
+  const tot = (k) => g.data?.totals?.[k] ?? cellsAll.reduce((a, c) => a + (c[k] ?? 0), 0);
+  const shownIssued = cellsAll.reduce((a, c) => a + (c.issued ?? 0), 0);
+  const locCode = meta.locations.find((l) => l.id === locId)?.code;
   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 } },
       h('h4', { style: { margin: 0 } }, 'Delivered and issued by size and color'),
       g.data && h('span', { class: 'num', style: { fontSize: 13, color: 'var(--color-neutral-700)' } },
         h('b', { style: { color: 'var(--color-accent-700)' } }, `+${fmtNum(tot('delivered'))}`), ' delivered · ',
-        h('b', { style: { color: 'var(--color-accent-2-700)' } }, `−${fmtNum(tot('issued'))}`), ` issued (${t.unit})`)),
+        h('b', { style: { color: 'var(--color-accent-2-700)' } }, `−${fmtNum(tot('issued'))}`), ` issued at ${locCode} (${t.unit})`)),
     // One day at a time: back / forward a day, jump to a date, or back to today.
     h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
       h('button', { type: 'button', class: 'btn btn-secondary btn-icon stepbtn', 'aria-label': 'Previous day', onClick: () => setDay(shiftDay(day, -1)) }, '‹'),
@@ -270,5 +273,6 @@ function SizeColorGrid(meta) {
         }))),
       ShowAll(tg.hidden, showAll, setShowAll),
       h('div', { style: { fontSize: 13, color: 'var(--color-neutral-700)', marginTop: 2 } },
-        `+ delivered, − issued on ${fmtDayLong(day)}${day === today ? ' (so far)' : ''}. Unregistered garments are not included (their size and color are unknown).`)));
+        `+ delivered, − issued at ${locCode} on ${fmtDayLong(day)}${day === today ? ' (so far)' : ''}. Stock › Summary adds both locations. Unregistered garments are not included (their size and color are unknown).`,
+        tot('issued') !== shownIssued && ` The totals include ${fmtNum(tot('issued') - shownIssued)} issued in sizes or colors hidden in Settings.`)));
 }

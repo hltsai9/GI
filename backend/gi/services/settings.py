@@ -282,7 +282,6 @@ def waiting_scans(conn: Connection, limit: int | None = 100) -> list[dict]:
 
 
 UNREGISTERED_SHOWN = 200
-CONFLICTS_SHOWN = 100
 WAITING_SHOWN = 100
 TIES_SHOWN = 100
 
@@ -312,11 +311,11 @@ def data_quality(conn: Connection, days: int) -> dict:
     totals = one(conn, """SELECT COUNT(DISTINCT ii.suit_barcode) AS n, COUNT(DISTINCT e.suit_barcode) AS excluded
                             FROM issue_import ii LEFT JOIN excluded_barcode e ON e.suit_barcode = ii.suit_barcode
                            WHERE ii.quality = 'incomplete'""") or {"n": 0, "excluded": 0}
-    conflicts = conflicting_barcodes(conn)
     return {"perDay": [{**r, "day": r["day"].isoformat()} for r in per_day],
             "unregisteredBarcodes": unregistered_barcodes(conn, UNREGISTERED_SHOWN),
             "unregisteredTotal": totals["n"], "unregisteredExcluded": totals["excluded"],
-            "conflictingBarcodes": conflicts[:CONFLICTS_SHOWN], "conflictingTotal": len(conflicts),
+            # Only the count: the list itself is in the CSV download (decided 2026-12-01).
+            "conflictingTotal": len(_conflict_candidates(conn)),
             "waiting": waiting_scans(conn, WAITING_SHOWN), **_master_counts(conn),
             "masterTies": master_ties(conn, TIES_SHOWN), "masterTiesTotal": _tie_count(conn),
             "patterns": rows(conn, "SELECT id, suit_type, suit_color, suit_size, active FROM dq_pattern ORDER BY id")}

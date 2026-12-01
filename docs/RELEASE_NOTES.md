@@ -5,6 +5,21 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-01
+
+### Data quality: conflicting values as a download only; history kept
+- **Decision:** a barcode whose different scans came with different values keeps its history. Each scan stays counted with the values it came with; the barcode master does not rewrite past scans or past stock.
+- **"Barcodes with conflicting values"** now shows only its count, the explanation and **Download CSV**; the table is gone from the page. There is nothing to act on, so the list itself lives in the CSV.
+  - The page also loads faster: it now gets only the count.
+
+### Stock › Summary "out" and Trends › Daily grid now agree
+- **Asked:** why today's "out" on Stock › Summary didn't match Trends › Daily grid.
+- **Checked:** with both read at the same moment, Summary's "out" equals Daily grid P1 + P2 exactly, for every garment. The difference came from how the screens show the numbers:
+  1. **Old numbers on screen.** Each screen fetched its numbers once and kept them until you changed something yourself, while the import adds issues every 5 minutes. **Fix:** the numbers on screen are now fetched again every minute (only for the screen in view; others refresh when opened).
+  2. **Both locations vs one.** Summary adds P1 and P2; the Daily grid shows one location. **Fix:** the grid's total now says which location ("−127 issued at P1"), and the note under the grid says that Stock › Summary adds both.
+  3. **Hidden sizes or colors.** The grid's total only added up the cells it showed, so issues of a size or color hidden in Settings › Sizes & colors were missing. **Fix:** the total now includes them, with a note saying how many.
+- Tested here: 76 backend tests pass (1 new) and the frontend checks pass. Checked on an iPhone-sized screen.
+
 ## 2026-11-30
 
 ### Data quality: repeated scans the barcode master decided are no longer listed as conflicts

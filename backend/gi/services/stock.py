@@ -127,7 +127,12 @@ def stock_grid(conn: Connection, garment_type_id: int, location_id: int, days: i
                 cell.update(delivered=f.get("delivered", 0), issued=f.get("issued", 0))
             cells.append(cell)
         out_rows.append({"sizeId": s["id"], "size": s["code"], "cells": cells})
-    return {"sizes": sizes, "colors": colors, "rows": out_rows, **({"since": since, "until": until} if since else {})}
+    # Totals over every item of this garment and location, including sizes or colors hidden in Settings (their cells
+    # are not shown, but their deliveries and issues happened), so they match Stock › Summary.
+    totals = ({"delivered": sum(f.get("delivered", 0) for f in flows.values()), "issued": sum(f.get("issued", 0) for f in flows.values())}
+              if since else None)
+    return {"sizes": sizes, "colors": colors, "rows": out_rows,
+            **({"since": since, "until": until, "totals": totals} if since else {})}
 
 
 def stock_item_detail(conn: Connection, item_id: int, now: datetime | None = None) -> dict:
