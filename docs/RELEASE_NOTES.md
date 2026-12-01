@@ -7,6 +7,17 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### User guide for the people trying GI
+- New **[USER_GUIDE.md](./USER_GUIDE.md)**, linked from the README. It is written for the people using GI, not for IT, and covers:
+  - the first time on a phone (choosing your role, the Admin passcode);
+  - what each role can do;
+  - floor staff: entering a delivery in the grid, fixing or voiding a delivery, the starting count and full spot check, correcting one item;
+  - the lead: Stock, Trends and Data quality;
+  - admins: imports, Oracle values, and what to set up before people start;
+  - a few things good to know.
+- The test site address is left as `<your GI address>`; fill it in before sharing.
+- Merged today: hltsai9/GI#15 (Stock summary per location, Data quality conflicts as CSV only, Daily grid totals, frontend checks in the company pipeline).
+
 ### Stock › Summary: in and out per location; no total, no days of cover
 - **Decision:** the summary no longer adds P1 and P2 together. Each location's big number now has **today's in and out for that location** under it: "↑ 105 in · ↓ 127 out". In is blue (deliveries, stock goes up), out is pink (issues, stock goes down), like elsewhere.
 - **Removed:** the "Total N" line and the "about N days" estimate (requirement STK-01 updated).

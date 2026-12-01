@@ -8,6 +8,7 @@ How issues are counted:
 - Oracle values are mapped to GI's garment types, colors, sizes and locations in **Settings › Oracle values**. Stock counts issues from each location's **starting count** on.
 - Barcodes not registered in the barcode master come through as GOWN / OTHER / OTHER and go to the location's **unregistered** line.
 
+- [Getting started (user guide)](docs/USER_GUIDE.md) — for floor staff, the cleanroom lead and admins
 - [User Requirements Document](docs/URD.md)
 - [Build plan](docs/BUILD_PLAN.md)
 - [How GI processes scan data](docs/SCAN_STATES.md) — state diagrams of the import
