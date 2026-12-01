@@ -71,8 +71,12 @@ def test_repeated_scan_waits_then_the_master_decides():
     assert dq["waitingTotal"] == 1 and dq["waiting"][0]["problem"] == "conflict"
     assert sorted(v["size"] for v in dq["waiting"][0]["versions"]) == ["L", "M"]
 
+    with connect() as c:
+        assert [b["barcode"] for b in settings.conflicting_barcodes(c)] == ["G-1"]   # undecided: listed
     d = master_upload(version("G-1", "M", "2026-08-01 10:00:00") + version("G-1", "L", "2026-10-14 15:30:00"))
     assert (d["resolved"], d["applied"]) == (1, 1)
+    with connect() as c:
+        assert settings.conflicting_barcodes(c) == []                                 # decided: settled, not listed
     assert scan("G-1") == {"suit_size": "L", "suit_color": "WHITE", "status": "applied", "conflict": "resolved", "missing_values": None}
     assert on_hand("GOWN", "White", "LG", "P1") == lg - 1
     with connect() as c:

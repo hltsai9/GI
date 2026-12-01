@@ -1,5 +1,5 @@
-# Example Azure DevOps pipeline: build the GI image from the Dockerfile (on the company's Python base
-# image, packages from requirements.txt) and deploy it to Kubernetes.
+# Example Azure DevOps pipeline: check the web page, build the GI image from the Dockerfile (on the company's
+# Python base image, packages from requirements.txt) and deploy it to Kubernetes.
 # Adapt the names marked "company" to your organisation. Full guide: docs/KUBERNETES_DEPLOYMENT.md
 #
 # Secrets: the database password is a SECRET variable "GI_DB_PASSWORD" in the variable group below
@@ -21,13 +21,44 @@ variables:
     value: python:3.12-slim
   - name: imageTag
     value: $(Build.BuildId)
+  - name: nodeVersion                      # Node.js for the frontend checks (Test stage only; not in the image)
+    value: '22.x'
   - name: k8sServiceConnection             # company: Kubernetes service connection
     value: company-k8s-test
   - name: namespace
     value: gi-test
 
 stages:
+  # The frontend checks (frontend/tests, a few seconds): device detection, every script file loads, every file is
+  # preloaded, no browser pop-ups. If one fails, nothing is built or deployed. Results show under the run's Tests tab.
+  - stage: Test
+    jobs:
+      - job: frontend
+        displayName: Frontend checks
+        pool: { vmImage: ubuntu-latest }   # company: or your own agent pool
+        steps:
+          # Installs Node.js on the agent (needs the agent to reach nodejs.org, or the company's tool cache).
+          # If your agents already have Node.js 22 or newer, this step can be removed.
+          - task: NodeTool@0
+            displayName: Use Node.js $(nodeVersion)
+            inputs:
+              versionSpec: $(nodeVersion)
+          - script: >
+              node --test
+              --test-reporter=spec --test-reporter-destination=stdout
+              --test-reporter=junit --test-reporter-destination=$(Common.TestResultsDirectory)/frontend.xml
+              frontend/tests/*.test.mjs
+            displayName: Run the frontend checks
+          - task: PublishTestResults@2
+            displayName: Publish the results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: $(Common.TestResultsDirectory)/frontend.xml
+              testRunTitle: Frontend checks
+
   - stage: Build
+    dependsOn: Test
     jobs:
       - job: build
         pool: { vmImage: ubuntu-latest }   # company: or your own agent pool

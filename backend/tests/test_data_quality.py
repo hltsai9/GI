@@ -186,3 +186,15 @@ def test_find_unregistered_barcodes_and_timing_header():
     assert r.headers["server-timing"].startswith("app;dur=")
     dq = c.get("/api/data-quality?days=30", headers=h).json()
     assert dq["unregisteredTotal"] == 3 and dq["conflictingTotal"] == 0
+
+
+def test_conflict_count_and_daily_grid_totals_with_a_hidden_size():
+    setup_rows()   # G-1 and G-2 issued as GOWN / WHITE / L on 19 Nov at P1
+    import_csv((HEADER + csv_line("G-1", "2026-11-20 09:00:00", size="M")).encode())   # same barcode, other size
+    ids = ref_ids()
+    with connect() as c:
+        assert settings.data_quality(c, 30)["conflictingTotal"] == len(settings.conflicting_barcodes(c)) == 1
+        c.exec_driver_sql("UPDATE size SET active = FALSE WHERE code = 'LG'")          # hide size LG in Settings
+        g = stock.stock_grid(c, ids["type"]["GOWN"], ids["loc"]["P1"], day="2026-11-19")
+    assert g["totals"]["issued"] == 2                                                  # still counted in the total
+    assert sum(cell["issued"] for r in g["rows"] for cell in r["cells"]) == 0         # though no cell shows them

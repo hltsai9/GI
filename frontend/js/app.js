@@ -1,4 +1,4 @@
-import { h, mount, state, load, update, clearCache } from './dom.js';
+import { h, mount, state, load, reload, update, clearCache } from './dom.js';
 import { DEMO, devUser, fmtClock, fmtToday, setAdminToken, setDevUser } from './api.js';
 import { currentDevice, isTouchOnly, saveDeviceChoice } from './device.js';
 import { ph } from './icons.js';
@@ -87,3 +87,6 @@ function App() {
 setDevice(state('app.device', currentDevice)[0]);
 mount(document.getElementById('root'), App);
 setInterval(update, 30_000); // the clock
+// Imports add issues every few minutes: once a minute, the numbers on screen are fetched again (only the ones
+// shown; others refresh when opened), so screens opened at different times do not disagree.
+setInterval(() => { if (!document.hidden) reload('/stock', '/trends', '/sync', '/data-quality', '/barcode-master', '/alerts'); }, 60_000);

@@ -10,7 +10,7 @@ How to run GI on the company Kubernetes cluster, built and deployed by an Azure 
 | `deploy/k8s/secret.example.yaml` | Shape of the Secret `gi-secrets`. An example only: the pipeline creates the real one. |
 | `deploy/k8s/deployment.yaml` | 2 replicas, rolling updates without downtime, health checks, hardened security |
 | `deploy/k8s/service.yaml`, `ingress.yaml`, `pdb.yaml` | Internal service, site address, keep ≥ 1 replica during maintenance |
-| `deploy/azure-pipelines.yml` | Example pipeline: build and push the image, create the Secret, deploy |
+| `deploy/azure-pipelines.yml` | Example pipeline: run the frontend checks, build and push the image, create the Secret, deploy |
 
 ---
 
@@ -87,7 +87,7 @@ If your company already has a pipeline template, copy the two `KubernetesManifes
 ## 4. Deploy
 
 1. Commit the filled-in files to the branch your pipeline builds.
-2. Run the pipeline. **Build** pushes `<registry>/cleanroom/gi:<build id>`. **Deploy** creates `gi-secrets`, then applies the manifests with that image.
+2. Run the pipeline. **Test** runs the frontend checks (a few seconds; results under the run's **Tests** tab); if one fails, nothing is built. **Build** pushes `<registry>/cleanroom/gi:<build id>`. **Deploy** creates `gi-secrets`, then applies the manifests with that image.
 3. Check:
    ```bash
    kubectl -n gi-test get pods                       # 2 × gi-… Running, READY 1/1
@@ -202,6 +202,7 @@ Later, with `ISSUE_SOURCE=oracle`, the rows already uploaded are recognised and 
 | Probes fail with status 500, Istio sidecar log `request to probe app failed` | The probe port does not match the port GI listens on (default 8000, setting `PORT`) | Make `containerPort`, the probe ports and the Service `targetPort` match `PORT` |
 | Log: `Access denied for user 'gi'` | Wrong password, or user not allowed from the cluster's addresses | Check `GI_DB_PASSWORD` and the `'gi'@'<host>'` grant |
 | `CreateContainerConfigError`, "secret gi-secrets not found" | The Secret step did not run, or ran in another namespace | Check the pipeline's namespace and the createSecret step |
+| Pipeline stops at **Test** | A frontend check failed (see the run's Tests tab), or Node.js could not be installed (`NodeTool@0` needs nodejs.org or the company's tool cache) | Fix the code, or set `nodeVersion` to a version the agents have, or remove the `NodeTool@0` step if Node.js 22+ is already installed |
 | `ImagePullBackOff` | Image name or registry credentials | Check `image:` in `deployment.yaml` and `imagePullSecrets` |
 | Log: `This database was set up by an older GI version …` | The database was created before the 2026-11-23 schema consolidation | Drop and re-create the empty `gi` database (`DROP DATABASE gi; CREATE DATABASE gi CHARACTER SET utf8mb4;`, keep the `gi` user's grants), then restart the pods. Re-enter settings and starting counts, and upload the CSV exports again. |
 | Log repeats `could not get the migration lock` | Another replica held the migration lock for over 5 minutes | Look at the other replica's log for the real error |

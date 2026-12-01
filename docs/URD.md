@@ -53,7 +53,7 @@ stock on hand  =  starting count  +  deliveries (entered in GI)  −  issues (im
 |---|---|---|
 | **Receive** | Enter a delivery line by line; view, correct or void past deliveries | App › Receive |
 | **Issue import** | Scheduled, read-only import of `EMPLOYEE GOWN ISSUE` rows from the Oracle database; mapping of Oracle values to GI values; handling of incomplete rows; sync status | — (new) |
-| **Stock** | Summary (totals, days of cover, reorder list, by location); size × color grid with per-item minimum | App › Stock |
+| **Stock** | Summary (on hand per location with today's in / out, reorder list); size × color grid with per-item minimum | App › Stock |
 | **Trends** | Delivered per period, issued per day, stock over time, breakdowns by size and location | App › Trends |
 | **Settings** | Sizes & colors; stock correction (starting count and occasional spot-check fixes) | App › Settings |
 
@@ -176,7 +176,7 @@ The **barcode master** table (`SUIT_BARCODE`, `SUIT_CATEGORY`, `SUIT_TYPE`, `SUI
 | ID | Requirement | Pri |
 |---|---|---|
 | DQ-01 | A row is **incomplete** when it matches a known-bad pattern. Today the only pattern is `SUIT_TYPE` = GOWN with `SUIT_COLOR` = OTHER and `SUIT_SIZE` = OTHER. Admins can add or remove patterns without a code change. | M |
-| DQ-03 | An incomplete row is booked to the **unregistered bucket** for its location — **not** to Gowns, and not to any real item. It counts in **total issued per day** and **location totals**, which stay correct. Per-type numbers (gowns / hoods / boots issued, on hand, days of cover) exclude it, so each type's stock may be **overstated** and its usage **understated** by part of the bucket. | M |
+| DQ-03 | An incomplete row is booked to the **unregistered bucket** for its location — **not** to Gowns, and not to any real item. It counts in **total issued per day** and **location totals**, which stay correct. Per-type numbers (gowns / hoods / boots issued, on hand) exclude it, so each type's stock may be **overstated** and its usage **understated** by part of the bucket. | M |
 | DQ-04 | The unregistered bucket is shown as its own line ("Unregistered garments · P1: −N") on Stock › Summary and below the Stock › Grid, with the notice "N garments issued since the last full check were not registered — stock per garment type, size and color may be overstated by up to N in total." Trends show unregistered issues as their own series / bar segment next to Gowns, Hoods and Boots. | M |
 | DQ-05 | **Data quality report** for the lead: incomplete rows per day and by location, plus the **list of unregistered barcodes** (each barcode seen as GOWN / OTHER / OTHER, how often, first/last seen, exportable as CSV) — so the vendor can register them, and to check whether their fix works. | M |
 | DQ-06 | After a spot check of **all garment types** at a location, the lead enters the counted quantities and clears that location's unregistered bucket in one stock correction (reason "Spot check"), which corrects the real items. While the bucket keeps growing, a regular spot check (e.g. weekly) is recommended — below-minimum alerts can come late because per-item stock reads high. | M |
@@ -188,7 +188,7 @@ The **barcode master** table (`SUIT_BARCODE`, `SUIT_CATEGORY`, `SUIT_TYPE`, `SUI
 
 | ID | Requirement | Pri |
 |---|---|---|
-| STK-01 | Per garment: total on hand (P1 + P2) in large print with icon, plus "About N.N days at the usual rate". | M |
+| STK-01 | Per garment, with icon: on hand **per location** (P1, P2) in large print, each with today's deliveries in (↑) and issues out (↓) under it. No P1 + P2 total and no days-of-cover estimate (decided 2026-11-30). | M |
 | STK-02 | **Reorder** list: the 5 stock items furthest below minimum (by on hand ÷ min), each "Garment · color · size · location — on hand / min". | M |
 | STK-03 | **By location**: totals per garment for P1 and P2. | M |
 | STK-04 | Today at a glance: delivered today and issued today per garment. | M |
@@ -339,4 +339,5 @@ All open questions are tracked as a checklist in [`TODO.md`](./TODO.md).
 - No reversals / cancellations: issues are not made by mistake.
 - v1 garment types: gowns, hoods, boots; more may follow after the first release.
 - `INSERT_TIME` is an Oracle `DATE` column (seconds, no time zone stored).
+- A barcode whose different scans came with different values keeps its history: each scan stays counted with the values it came with; the barcode master does not rewrite past scans (decided 2026-11-30). Data quality offers these barcodes as a CSV download only.
 - Type, color, size and level values are the same whatever their capitals or surrounding spaces ("White" = "WHITE"), in the value mapping, the barcode master and when comparing the rows of a scan (decided 2026-11-25). Barcodes stay exact.

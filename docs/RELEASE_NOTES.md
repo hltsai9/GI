@@ -7,6 +7,44 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Stock › Summary: in and out per location; no total, no days of cover
+- **Decision:** the summary no longer adds P1 and P2 together. Each location's big number now has **today's in and out for that location** under it: "↑ 105 in · ↓ 127 out". In is blue (deliveries, stock goes up), out is pink (issues, stock goes down), like elsewhere.
+- **Removed:** the "Total N" line and the "about N days" estimate (requirement STK-01 updated).
+- A short line at the top explains what the numbers are.
+- Tested here: 76 backend tests and the frontend checks pass. Checked on an iPhone-sized screen and a laptop.
+
+### Data quality: conflicting values as a download only; history kept
+- **Decision:** a barcode whose different scans came with different values keeps its history. Each scan stays counted with the values it came with; the barcode master does not rewrite past scans or past stock.
+- **"Barcodes with conflicting values"** now shows only its count, the explanation and **Download CSV**; the table is gone from the page. There is nothing to act on, so the list itself lives in the CSV.
+  - The page also loads faster: it now gets only the count.
+
+### Stock › Summary "out" and Trends › Daily grid now agree
+- **Asked:** why today's "out" on Stock › Summary didn't match Trends › Daily grid.
+- **Checked:** with both read at the same moment, Summary's "out" equals Daily grid P1 + P2 exactly, for every garment. The difference came from how the screens show the numbers:
+  1. **Old numbers on screen.** Each screen fetched its numbers once and kept them until you changed something yourself, while the import adds issues every 5 minutes. **Fix:** the numbers on screen are now fetched again every minute (only for the screen in view; others refresh when opened).
+  2. **Both locations vs one.** Summary adds P1 and P2; the Daily grid shows one location. **Fix:** the grid's total now says which location ("−127 issued at P1"), and the note under the grid says that Stock › Summary adds both.
+  3. **Hidden sizes or colors.** The grid's total only added up the cells it showed, so issues of a size or color hidden in Settings › Sizes & colors were missing. **Fix:** the total now includes them, with a note saying how many.
+- Tested here: 76 backend tests pass (1 new) and the frontend checks pass. Checked on an iPhone-sized screen.
+
+### Data quality: repeated scans the barcode master decided are no longer listed as conflicts
+- **Asked:** "Barcodes with conflicting values" still listed many barcodes the barcode master had already fixed.
+- **Answer:** the list showed every value a barcode was ever seen with, including the extra rows of repeated scans the barcode master had already decided. Those scans are settled: the matching row counted, the other did not.
+- **Change (supersedes the 2026-11-24 decision to keep both lists as they were):** repeated scans the barcode master decided are no longer listed. The list now shows only:
+  - repeated scans still **waiting** for the barcode master (also in "Waiting for the barcode master");
+  - barcodes whose **different scans** were counted with different values, e.g. size M last week and size L this week. The barcode master did not change these, because each scan came as a single row.
+- The CSV download follows the same rule. In the demo the list went from 43 barcodes to 0; all of them had been decided.
+- Tested here: 75 backend tests pass (one test now also checks that a decided scan leaves the list).
+
+### Company pipeline: frontend checks before the build
+- **Asked:** are GI's tests suitable for the company CI pipeline? Answer: yes, with notes.
+  - The frontend checks (7, a few seconds) need only Node.js.
+  - The backend tests (75, about 8 s) need a throwaway MariaDB next to them, and one of them needs changing to run without MariaDB's root user.
+- **Decision:** start with the frontend checks.
+- **`deploy/azure-pipelines.yml` now has a Test stage before Build.** It installs Node.js 22 on the agent (`NodeTool@0`; variable `nodeVersion`) and runs the frontend checks. The results appear under the run's **Tests** tab.
+- **If a check fails, the image is not built or deployed.**
+- **For your agents:** `NodeTool@0` downloads Node.js. If the agents can't reach nodejs.org, remove that step when Node.js 22+ is already installed, or point it at the company's tool cache. The Kubernetes guide has this in its troubleshooting table.
+- Copy the Test stage into your company pipeline if you use your own template.
+
 ### Fix: the GitHub Pages demo stopped updating
 - **Problem reported:** the "Demo on GitHub Pages" action failed (since 2026-11-25), so the online demo was not updated.
 - **Cause:** the new frontend check that every script file parses used a Node.js option (`--experimental-default-type`) that the Node.js on GitHub's machines doesn't accept. The app itself was fine; only the check could not run there.

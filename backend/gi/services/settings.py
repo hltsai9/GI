@@ -197,12 +197,13 @@ def unregistered_barcodes(conn: Connection, limit: int | None = None, find: str 
 
 def _conflict_candidates(conn: Connection) -> list[str]:
     """Barcodes seen with more than one type / color / size: from the issues themselves (read from the
-    ix_issue_barcode_values index only) and from rows of the same scan that were recorded as conflicts."""
+    ix_issue_barcode_values index only) and from rows of the same scan that were recorded as conflicts, unless the
+    barcode master already decided that scan (settled; 2026-11-30)."""
     found = {r["b"] for r in rows(conn, """SELECT suit_barcode AS b FROM issue_import GROUP BY suit_barcode
                                             HAVING COUNT(DISTINCT LOWER(TRIM(suit_type)) COLLATE utf8mb4_bin, LOWER(TRIM(suit_color)) COLLATE utf8mb4_bin, LOWER(TRIM(suit_size)) COLLATE utf8mb4_bin) > 1""")}
     found |= {r["b"] for r in rows(conn, """SELECT DISTINCT ii.suit_barcode AS b FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id
-                                             WHERE LOWER(TRIM(k.suit_type)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_type)) COLLATE utf8mb4_bin OR LOWER(TRIM(k.suit_color)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_color)) COLLATE utf8mb4_bin
-                                                OR LOWER(TRIM(k.suit_size)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_size)) COLLATE utf8mb4_bin""")}
+                                             WHERE NOT (ii.conflict <=> 'resolved') AND (LOWER(TRIM(k.suit_type)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_type)) COLLATE utf8mb4_bin OR LOWER(TRIM(k.suit_color)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_color)) COLLATE utf8mb4_bin
+                                                OR LOWER(TRIM(k.suit_size)) COLLATE utf8mb4_bin <> LOWER(TRIM(ii.suit_size)) COLLATE utf8mb4_bin)""")}
     return sorted(found)
 
 
@@ -210,7 +211,7 @@ def conflicting_barcodes(conn: Connection, limit: int | None = None) -> list[dic
     """Barcodes seen with more than one SUIT_TYPE / SUIT_COLOR / SUIT_SIZE combination. A barcode means one
     garment, so these show suit master problems (a barcode re-used or re-labelled). Includes rows that were not
     counted because the same barcode and INSERT_TIME was already imported with other values (same scan,
-    issue_import_conflict; "notCounted"). Unregistered rows (GOWN / OTHER / OTHER) are included: a barcode
+    issue_import_conflict; "notCounted"), except scans the barcode master already decided: those are settled. Unregistered rows (GOWN / OTHER / OTHER) are included: a barcode
     that is sometimes unregistered and sometimes not shows a registration that came later. Values are compared
     without capitals and surrounding spaces ("White" is "WHITE"; decided 2026-11-25). The details are read only for the candidate barcodes, so the cost stays small
     however many issues there are. `limit`: only the barcodes with the most issues."""
@@ -226,7 +227,8 @@ def conflicting_barcodes(conn: Connection, limit: int | None = None) -> list[dic
                    SELECT ii.suit_barcode, k.suit_type, k.suit_color, k.suit_size, k.suit_level,
                           IF((k.suit_type, k.suit_color, k.suit_size) IN (SELECT suit_type, suit_color, suit_size FROM dq_pattern), 'incomplete', 'complete'),
                           ii.insert_time, ii.issued_at, k.times, 1
-                     FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id WHERE ii.suit_barcode IN ({ph})"""
+                     FROM issue_import_conflict k JOIN issue_import ii ON ii.id = k.issue_import_id
+                    WHERE ii.suit_barcode IN ({ph}) AND NOT (ii.conflict <=> 'resolved')"""
         rs = rows(conn, f"""SELECT s.suit_barcode AS barcode, s.suit_type, s.suit_color, s.suit_size, MAX(s.quality) AS quality,
                                    SUM(s.times) AS times, MAX(s.not_counted) AS not_counted, MIN(s.not_counted) AS all_not_counted,
                                    MIN(s.insert_time) AS first_insert_time, MAX(s.insert_time) AS last_insert_time,
@@ -280,7 +282,6 @@ def waiting_scans(conn: Connection, limit: int | None = 100) -> list[dict]:
 
 
 UNREGISTERED_SHOWN = 200
-CONFLICTS_SHOWN = 100
 WAITING_SHOWN = 100
 TIES_SHOWN = 100
 
@@ -310,11 +311,11 @@ def data_quality(conn: Connection, days: int) -> dict:
     totals = one(conn, """SELECT COUNT(DISTINCT ii.suit_barcode) AS n, COUNT(DISTINCT e.suit_barcode) AS excluded
                             FROM issue_import ii LEFT JOIN excluded_barcode e ON e.suit_barcode = ii.suit_barcode
                            WHERE ii.quality = 'incomplete'""") or {"n": 0, "excluded": 0}
-    conflicts = conflicting_barcodes(conn)
     return {"perDay": [{**r, "day": r["day"].isoformat()} for r in per_day],
             "unregisteredBarcodes": unregistered_barcodes(conn, UNREGISTERED_SHOWN),
             "unregisteredTotal": totals["n"], "unregisteredExcluded": totals["excluded"],
-            "conflictingBarcodes": conflicts[:CONFLICTS_SHOWN], "conflictingTotal": len(conflicts),
+            # Only the count: the list itself is in the CSV download (decided 2026-11-30).
+            "conflictingTotal": len(_conflict_candidates(conn)),
             "waiting": waiting_scans(conn, WAITING_SHOWN), **_master_counts(conn),
             "masterTies": master_ties(conn, TIES_SHOWN), "masterTiesTotal": _tie_count(conn),
             "patterns": rows(conn, "SELECT id, suit_type, suit_color, suit_size, active FROM dq_pattern ORDER BY id")}
