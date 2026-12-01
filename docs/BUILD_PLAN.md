@@ -298,7 +298,7 @@ Diagram: [SCAN_STATES.md](./SCAN_STATES.md).
 | `POST /deliveries` (Idempotency-Key) | post a delivery | RCV-05/06 |
 | `GET /deliveries?limit=` | history | HIS-01 |
 | `POST /deliveries/:id/correction` | correct / void | HIS-04/05 |
-| `GET /stock/summary` | totals, days of cover, reorder top 5, by location, today | STK-01..05 |
+| `GET /stock/summary` | on hand by location with today's in / out per location, reorder top 5 | STK-01..05 |
 | `GET /stock/grid?type=&location=` | size × color cells with status | GRD-02 |
 | `GET /stock/items/:id`, `PATCH /stock/items/:id/min` | detail, minimum | GRD-03/04 |
 | `POST /corrections`, `GET /corrections` | stock correction, log | ADJ-* |
@@ -375,7 +375,7 @@ Size × color grid entry for deliveries (1a), receive against a standing order (
 
 ## 7. Testing strategy
 
-- **Unit** (`packages/domain`, ledger): status thresholds incl. negative, days of cover, delivery correction diff, void, line merge.
+- **Unit** (`packages/domain`, ledger): status thresholds incl. negative, delivery correction diff, void, line merge.
 - **Import** (MariaDB + Oracle Free containers, real column names): idempotent re-run; look-back window; two rows with the same `INSERT_TIME`; same barcode issued twice at different times (both counted); late-committed row; other `STATE` values ignored; unmapped value → held → mapped → applied; GOWN / OTHER / OTHER booked to the unregistered bucket (and excluded from Gowns) and listed as unregistered; late registration moving earlier rows (if DQ-08 is built); row before vs after the starting-count cut-off; a 12-hour import crossing midnight books issues to the right days and rebuilds both days' snapshots; a record reaching Oracle 15 hours after its scan is read (look-back) and counted on the scan day; a row later than the look-back is found by the sweep; Phoenix day boundaries at midnight; a scan in the future is imported, counted and alerted; Oracle outage then catch-up.
 - **Integration**: every write endpoint asserts the ledger invariant; delivery posted concurrently with an import run.
 - **Device detection** (unit): table of real phone, tablet and laptop user-agent strings and client hints → expected layout; manual override.

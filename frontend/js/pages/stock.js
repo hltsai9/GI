@@ -26,7 +26,7 @@ function SummaryView(s, meta) {
   const unreg = s.unregistered.reduce((a, u) => a + u.sinceLastCheck, 0);
   const locs = meta.locations.map((l) => l.code);
   // One row per garment type: name and totals on the left, each location's stock side by side on the right.
-  const cols = `minmax(0, 1fr) repeat(${locs.length}, minmax(64px, 132px))`;
+  const cols = `minmax(0, 1fr) repeat(${locs.length}, minmax(64px, 170px))`;
   const big = { fontSize: 'clamp(30px, 8vw, 50px)', lineHeight: 1, fontWeight: 600, letterSpacing: '-.02em', textAlign: 'right' };
   const muted = { fontSize: 13, color: 'var(--color-neutral-700)' };
   const locLabel = { textAlign: 'right', fontSize: 18, fontWeight: 600, letterSpacing: '.06em' };
@@ -35,9 +35,14 @@ function SummaryView(s, meta) {
   const nameBlock = (t) => h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 } },
     GIcon({ name: t.icon, size: 34, color: 'var(--color-accent-700)' }),
     h('div', { style: { minWidth: 0 } },
-      h('div', { style: { fontSize: 20, fontWeight: 600 } }, t.plural, h('span', { style: { ...muted, fontWeight: 400, marginLeft: 6 } }, `in ${t.unit}`)),
-      h('div', { class: 'num', style: muted }, `Total ${fmtNum(t.onHand)} · ${t.daysOfCover !== null ? `about ${t.daysOfCover} days` : 'no recent issues'}`),
-      h('div', { class: 'num', style: muted }, `Today +${fmtNum(t.deliveredToday)} in · −${fmtNum(t.issuedToday)} out`)));
+      h('div', { style: { fontSize: 20, fontWeight: 600 } }, t.plural, h('span', { style: { ...muted, fontWeight: 400, marginLeft: 6 } }, `in ${t.unit}`))));
+  // Today at one location, under its number: ↑ delivered in (stock goes up), ↓ issued out (stock goes down).
+  const today = (t, l, align) => {
+    const f = t.todayByLocation?.[l] ?? { in: 0, out: 0 };
+    return h('div', { class: 'num', style: { fontSize: 13.5, marginTop: 4, textAlign: align, whiteSpace: 'nowrap' }, 'aria-label': `today at ${l}: ${f.in} in, ${f.out} out` },
+      h('span', { style: { color: 'var(--color-accent-700)', fontWeight: 600 } }, `↑ ${fmtNum(f.in)}`), h('span', { style: muted }, ' in · '),
+      h('span', { style: { color: 'var(--color-accent-2-700)', fontWeight: 600 } }, `↓ ${fmtNum(f.out)}`), h('span', { style: muted }, ' out'));
+  };
   // Phone: the name on its own line, the locations side by side under it.
   const phoneView = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 22 } },
     s.totals.map((t) => h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
@@ -45,16 +50,18 @@ function SummaryView(s, meta) {
       h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${locs.length}, minmax(0, 1fr))`, gap: 12, paddingLeft: 46 } },
         locs.map((l) => h('div', null,
           h('div', { class: 'kicker', style: { ...locLabel, textAlign: 'left' } }, l),
-          h('div', { class: 'num', style: { fontSize: 40, lineHeight: 1.05, fontWeight: 600, letterSpacing: '-.02em' }, 'aria-label': `${t.plural} at ${l}` }, fmtNum(t.byLocation[l] ?? 0))))))),
+          h('div', { class: 'num', style: { fontSize: 40, lineHeight: 1.05, fontWeight: 600, letterSpacing: '-.02em' }, 'aria-label': `${t.plural} at ${l}` }, fmtNum(t.byLocation[l] ?? 0)),
+          today(t, l, 'left')))))),
     h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${locs.length}, minmax(0, 1fr))`, gap: 12, paddingLeft: 46, ...muted } },
       locs.map((l) => h('div', { class: 'num' }, `Unregistered ${l}: ${fmtNum(s.unregistered.find((u) => u.location === l)?.onHand ?? 0)}`))));
   return [
+    h('div', { class: 'note' }, 'On hand now; under each number, what came in and went out today so far.'),
     s.sync.stale && Warn('The issue import has not run for a while, so stock may be too high.'),
     phone ? phoneView : h('div', { style: { display: 'grid', gridTemplateColumns: cols, columnGap: 12, rowGap: 20, alignItems: 'center' } },
       h('span'), locs.map((l) => h('span', { class: 'kicker', style: locLabel }, l)),
       s.totals.map((t) => [
         nameBlock(t),
-        locs.map((l) => h('div', { class: 'num', style: big, 'aria-label': `${t.plural} at ${l}` }, fmtNum(t.byLocation[l] ?? 0))),
+        locs.map((l) => h('div', null, h('div', { class: 'num', style: big, 'aria-label': `${t.plural} at ${l}` }, fmtNum(t.byLocation[l] ?? 0)), today(t, l, 'right'))),
       ]),
       h('div', { style: { ...muted, paddingLeft: 46 } }, 'Unregistered'),
       locs.map((l) => h('div', { class: 'num', style: { ...muted, textAlign: 'right', fontSize: 15 } }, fmtNum(s.unregistered.find((u) => u.location === l)?.onHand ?? 0)))),

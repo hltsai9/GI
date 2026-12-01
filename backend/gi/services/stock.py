@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import datetime
 
 from sqlalchemy.engine import Connection
 
 from ..auth import HttpError
-from ..config import config
-from ..db import execute, marks, one, rows
+from ..db import execute, one, rows
 from ..timeutil import iso, now_utc, site_day
 
 CLOSE_TO_MIN_FACTOR = 1.5  # TODO: confirm with the lead
@@ -25,22 +23,6 @@ def stock_status(on_hand: int, min_qty: int | None) -> str:
     return "plenty"
 
 
-def _weekday_issue_rate(conn: Connection, now: datetime) -> dict[int, float]:
-    """Average issues per weekday over the last 5 weekdays, per garment type (days of cover)."""
-    today = now.astimezone(ZoneInfo(config.SITE_TIMEZONE)).date()
-    days: list[str] = []
-    i = 1
-    while len(days) < 5 and i <= 14:
-        d = today - timedelta(days=i)
-        if d.isoweekday() <= 5:
-            days.append(d.isoformat())
-        i += 1
-    rs = rows(conn, f"""SELECT si.garment_type_id AS type_id, COUNT(*) AS n FROM issue_import ii JOIN stock_item si ON si.id = ii.stock_item_id
-                         WHERE ii.status IN ('applied','before_start') AND ii.issued_day IN ({marks(len(days))})
-                         GROUP BY si.garment_type_id""", days)
-    return {r["type_id"]: r["n"] / len(days) for r in rs}
-
-
 def stock_summary(conn: Connection, now: datetime | None = None) -> dict:
     now = now or now_utc()
     day = site_day(now)
@@ -48,22 +30,21 @@ def stock_summary(conn: Connection, now: datetime | None = None) -> dict:
     by_type_loc = rows(conn, """SELECT si.garment_type_id AS type_id, l.code AS location, SUM(si.on_hand) AS on_hand
                                   FROM stock_item si JOIN location l ON l.id = si.location_id GROUP BY si.garment_type_id, l.code""")
     locations = rows(conn, "SELECT id, code FROM location ORDER BY id")
-    rate = _weekday_issue_rate(conn, now)
-    delivered = {r["type_id"]: r["n"] for r in rows(conn, """SELECT si.garment_type_id AS type_id, SUM(dl.qty_current) AS n FROM delivery d
-        JOIN delivery_line dl ON dl.delivery_id = d.id JOIN stock_item si ON si.id = dl.stock_item_id
-        WHERE d.received_day = ? GROUP BY si.garment_type_id""", [day])}
-    issued = {r["type_id"]: r["n"] for r in rows(conn, """SELECT si.garment_type_id AS type_id, COUNT(*) AS n FROM issue_import ii
-        JOIN stock_item si ON si.id = ii.stock_item_id WHERE ii.issued_day = ? AND ii.status IN ('applied','before_start')
-        GROUP BY si.garment_type_id""", [day])}
+    # Today's deliveries and issues per garment type and location (shown under each location's number).
+    delivered = {(r["type_id"], r["location"]): int(r["n"]) for r in rows(conn, """SELECT si.garment_type_id AS type_id, l.code AS location,
+        SUM(dl.qty_current) AS n FROM delivery d JOIN delivery_line dl ON dl.delivery_id = d.id JOIN stock_item si ON si.id = dl.stock_item_id
+        JOIN location l ON l.id = si.location_id WHERE d.received_day = ? GROUP BY si.garment_type_id, l.code""", [day])}
+    issued = {(r["type_id"], r["location"]): int(r["n"]) for r in rows(conn, """SELECT si.garment_type_id AS type_id, l.code AS location,
+        COUNT(*) AS n FROM issue_import ii JOIN stock_item si ON si.id = ii.stock_item_id JOIN location l ON l.id = si.location_id
+        WHERE ii.issued_day = ? AND ii.status IN ('applied','before_start') GROUP BY si.garment_type_id, l.code""", [day])}
     totals = []
     for t in types:
         per_loc = {l["code"]: next((r["on_hand"] for r in by_type_loc if r["type_id"] == t["id"] and r["location"] == l["code"]), 0) or 0
                    for l in locations}
-        total = sum(per_loc.values())
-        r = rate.get(t["id"], 0)
-        totals.append({"garmentTypeId": t["id"], "name": t["name"], "plural": t["plural"], "unit": t["unit"], "icon": t["icon"], "onHand": total,
-                       "byLocation": per_loc, "daysOfCover": round(total / r, 1) if r > 0 else None,
-                       "deliveredToday": delivered.get(t["id"], 0), "issuedToday": issued.get(t["id"], 0)})
+        totals.append({"garmentTypeId": t["id"], "name": t["name"], "plural": t["plural"], "unit": t["unit"], "icon": t["icon"],
+                       "onHand": sum(per_loc.values()), "byLocation": per_loc,
+                       "todayByLocation": {l["code"]: {"in": delivered.get((t["id"], l["code"]), 0), "out": issued.get((t["id"], l["code"]), 0)}
+                                           for l in locations}})
     unregistered = rows(conn, """SELECT l.code AS location, si.on_hand FROM stock_item si JOIN garment_type g ON g.id = si.garment_type_id
                                    JOIN location l ON l.id = si.location_id WHERE g.is_system ORDER BY l.id""")
     unreg_today = one(conn, """SELECT COUNT(*) AS n FROM issue_import WHERE issued_day = ? AND quality = 'incomplete'

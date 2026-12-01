@@ -7,6 +7,12 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-11-30
 
+### Stock › Summary: in and out per location; no total, no days of cover
+- **Decision:** the summary no longer adds P1 and P2 together. Each location's big number now has **today's in and out for that location** under it: "↑ 105 in · ↓ 127 out". In is blue (deliveries, stock goes up), out is pink (issues, stock goes down), like elsewhere.
+- **Removed:** the "Total N" line and the "about N days" estimate (requirement STK-01 updated).
+- A short line at the top explains what the numbers are.
+- Tested here: 76 backend tests and the frontend checks pass. Checked on an iPhone-sized screen and a laptop.
+
 ### Data quality: conflicting values as a download only; history kept
 - **Decision:** a barcode whose different scans came with different values keeps its history. Each scan stays counted with the values it came with; the barcode master does not rewrite past scans or past stock.
 - **"Barcodes with conflicting values"** now shows only its count, the explanation and **Download CSV**; the table is gone from the page. There is nothing to act on, so the list itself lives in the CSV.
