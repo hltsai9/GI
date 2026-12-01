@@ -242,6 +242,8 @@ The issue table repeats a scan once per barcode master row, so a barcode whose a
 
 - **Capitals do not matter** (2026-11-25): type, color, size and level values are compared with `same()` (trimmed, case-folded) in the value mapping lookup, the known-bad patterns, the versions of a scan, the barcode master's latest rows and its matching, and the Data quality conflict list (`LOWER(TRIM(…))` in SQL). Values are stored as Oracle wrote them; barcodes are compared exactly. Migration `004` triggers a one-time re-check of existing data (`recheck_values`).
 
+- **Data quality indexes** (2026-12-01, migration `006`): `issue_import (issued_day, status, location_id, quality)` covers "unregistered per day"; `barcode_master (tied, rectime)` serves the rows-that-disagree count and list; `issue_import.needs_master` (stored: 1 when `conflict` or `missing_values` is set, else NULL) with an index serves the barcode master counts. Next step, if needed: a per-barcode summary table maintained by the import, so the conflict count and the unregistered list no longer group all issues.
+
 ### 3.2 Processing each row (one MariaDB transaction per batch)
 
 Only the server sets `status`; no screen edits it directly. One function, `classifyIssue(row)`, decides `status`, `quality` and `stock_item_id`, and is used by the import **and** by every action that can change the answer later (§3.3), so a row is always classified by the same rules.

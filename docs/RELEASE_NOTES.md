@@ -7,6 +7,17 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-12-01
 
+### Data quality page faster as issue history grows (step 1)
+- **Asked:** could the database be laid out so the Settings › Data quality queries run faster? A plan was made from measurements on a test database the size of about six months: 180,000 issues, 20,000 garments, a 240,000-row barcode master.
+  - Step 1 is indexes. Step 2, a per-barcode summary table, is not built yet.
+- **Step 1, done:** three additions, in migration `006` (runs by itself at start-up; about 3 s on six months of issues; no drop):
+  - "Unregistered per day" now reads only the chosen days: 39 → 19 ms.
+  - Barcode master "rows that disagree" (count and list) reads only those rows: 23 → 0.7 ms and 62 → 0.6 ms. Before, it read all 240,000 rows.
+  - The barcode master counts (decided, filled, waiting) read only the scans that needed the master, through a new stored flag: 27 → 1.3 ms. Before, they read every issue.
+- **Result on the test data:** the whole page went from about 260 ms to about 150 ms.
+- **Still growing with history:** the conflicting-values count still groups all issues (about 60 ms at six months, roughly double after a year). Step 2 would remove that.
+- Tested here: 79 backend tests pass.
+
 ### Correct stock as a grid
 - **Settings › Correct stock** now works like the other grids, instead of four dropdowns for a single item:
   - Choose the garment and location at the top. The grid shows every size and color in the same place, each box with **GI's number in grey**.

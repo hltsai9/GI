@@ -428,7 +428,7 @@ def recheck_values(conn: Connection) -> dict:
     only differed in capitals are no longer a tie, scans whose versions only differed in capitals are decided, and
     rows held because their value was spelled with other capitals than the mapping are classified again."""
     unt = 0
-    for e in rows(conn, "SELECT suit_barcode, suit_type, suit_color, suit_size, tie_values FROM barcode_master WHERE tied"):
+    for e in rows(conn, "SELECT suit_barcode, suit_type, suit_color, suit_size, tie_values FROM barcode_master WHERE tied = 1"):
         alts = alts_of(e)
         if len(alts) < 2:
             execute(conn, "UPDATE barcode_master SET tied = FALSE, tie_values = NULL WHERE suit_barcode = ?", [e["suit_barcode"]])
