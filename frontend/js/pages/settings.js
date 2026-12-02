@@ -7,10 +7,11 @@ import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, 
 const VIEWS = [
   { value: 'values', label: 'Sizes & colors', kicker: 'Settings', title: 'Sizes and colors', roles: ['floor', 'lead', 'admin'] },
   { value: 'correct', label: 'Correct stock', kicker: 'Settings · stock correction', title: 'Correct a count', roles: ['floor', 'lead', 'admin'] },
-  { value: 'count', label: 'Full count', kicker: 'Settings · full count', title: 'Count everything', roles: ['floor', 'lead', 'admin'] },
+  { value: 'count', label: 'Full count', kicker: 'Settings · full count', title: 'Count everything', roles: ['admin'] }, // only admins (2026-12-02): it resets Unregistered
   { value: 'oracle', label: 'Oracle values', kicker: 'Settings · issue import', title: 'Oracle values', roles: ['admin'] },
   { value: 'quality', label: 'Data quality', kicker: 'Settings · data quality', title: 'Unregistered garments', roles: ['lead', 'admin'] },
   { value: 'import', label: 'Import', kicker: 'Settings · issue import', title: 'Import status', roles: ['admin'] },
+  { value: 'options', label: 'Options', kicker: 'Settings · options', title: 'Site options', roles: ['admin'] },
   { value: 'device', label: 'This device', kicker: 'Settings · this device', title: 'View and user', roles: null },
 ];
 const right = { textAlign: 'right' };
@@ -36,6 +37,7 @@ export function Settings(p) {
       view === 'oracle' && OracleValues(p.meta, p.me.role === 'admin'),
       view === 'quality' && DataQuality(p.meta, lead),
       view === 'import' && ImportStatus(p.me.role === 'admin'),
+      view === 'options' && Options(p.meta),
       view === 'device' && ThisDevice(p)),
   ];
 }
@@ -141,10 +143,10 @@ function CorrectStock(meta, canEdit) {
           const v = counts[k] ?? '';
           const differs = v !== '' && Number(v) !== c.onHand;
           return h('input', {
-            class: 'input num correct-cell', inputmode: 'numeric', enterkeyhint: 'next', value: v, placeholder: c.stockItemId ? String(c.onHand) : '·',
+            class: 'input num grid-input correct-cell', inputmode: 'numeric', enterkeyhint: 'next', value: v, placeholder: c.stockItemId ? String(c.onHand) : '·',
             'aria-label': `${r.size} ${colorName(c.colorId)}: GI has ${c.onHand}; counted on the shelf`,
             onFocus: selectAll, onKeyDown: next, onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }),
-            style: { minHeight: 48, textAlign: 'center', fontWeight: 600, fontSize: 18, padding: '6px 2px',
+            style: {
               background: differs ? 'var(--color-accent-2-100)' : null, borderColor: differs ? 'var(--color-accent-2-700)' : null },
           });
         })))),
@@ -241,8 +243,8 @@ function FullCount(meta, canEdit, isAdmin) {
         h('span', { class: 'grid-size' }, s.code),
         colors.map((c) => {
           const k = `${typeId}|${c.id}|${s.id}`;
-          return h('input', { class: 'input num', inputmode: 'numeric', 'aria-label': `${s.code} ${c.name}`, value: counts[k] ?? '',
-            onFocus: selectAll, onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }), style: { minHeight: 44, textAlign: 'center', fontWeight: 600, fontSize: 16, padding: '6px 2px' } });
+          return h('input', { class: 'input num grid-input', inputmode: 'numeric', 'aria-label': `${s.code} ${c.name}`, value: counts[k] ?? '',
+            onFocus: selectAll, onInput: (e) => setCounts({ ...counts, [k]: e.target.value.replace(/\D/g, '') }) });
         })))),
     h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
       h('div', { style: { flex: 1, fontSize: 13, color: 'var(--color-neutral-700)' } }, `${entries.length} items entered`),
@@ -617,6 +619,23 @@ function ImportStatus(isAdmin) {
       h('thead', null, h('tr', null, h('th', null, 'Recent runs'), h('th', null, 'Kind'), h('th', { style: right }, 'New'), h('th', { style: right }, 'Applied'), h('th', { style: right }, 'Held'), h('th', null, 'Status'))),
       h('tbody', null, (runs.data ?? []).map((r) => h('tr', null, h('td', { 'data-label': '' }, fmtWhen(r.started_at)), h('td', { 'data-label': 'Kind' }, r.note ? `${r.kind} · ${r.note}` : r.kind), h('td', { 'data-label': 'New', style: right }, fmtNum(r.rows_new)),
         h('td', { 'data-label': 'Applied', style: right }, fmtNum(r.rows_applied)), h('td', { 'data-label': 'Held', style: right }, fmtNum(r.rows_held + (r.rows_waiting ?? 0))), h('td', { 'data-label': 'Status' }, r.status))))),
+  ];
+}
+
+/** Site-wide options (admin): they apply to every phone and laptop. */
+function Options(meta) {
+  const on = meta.options?.lineEntry === true;
+  const set = (v) => attempt('options', async () => {
+    await api('/options', { method: 'PUT', json: { lineEntry: v === 'on' } });
+    reload('/meta');
+  });
+  return [
+    h('div', { class: 'note' }, 'These apply to everyone, on every phone and laptop.'),
+    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+      h('h4', { class: 'sec', style: { margin: 0 } }, '"One line at a time" in Receive'),
+      h('div', { class: 'note' }, 'Off: Receive › New delivery shows only the size × color grid. On: staff can also enter a delivery one line at a time (garment, color, size, location and quantity each time).'),
+      Seg({ label: 'One line at a time', value: on ? 'on' : 'off', onChange: set, options: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }] }),
+      ErrorNote(errorOf('options'))),
   ];
 }
 

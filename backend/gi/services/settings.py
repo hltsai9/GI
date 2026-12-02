@@ -45,7 +45,37 @@ def meta(conn: Connection) -> dict:
         "colors": rows(conn, "SELECT id, name, active FROM color WHERE NOT is_system ORDER BY sort"),
         "sizes": rows(conn, "SELECT id, code, active FROM size WHERE NOT is_system ORDER BY sort"),
         "locations": rows(conn, "SELECT id, code, name FROM location ORDER BY id"),
+        "options": options(conn),
     }
+
+
+# Site-wide options (Settings › Options, admin). Stored as text; unknown names are refused.
+OPTION_DEFAULTS: dict[str, bool] = {"lineEntry": False}  # Receive: also offer "One line at a time"
+_OPTION_COLUMN = {"lineEntry": "line_entry"}
+
+
+def options(conn: Connection) -> dict[str, bool]:
+    stored = {r["name"]: r["value"] for r in rows(conn, "SELECT name, value FROM app_option")}
+    return {k: (stored[_OPTION_COLUMN[k]] == "1") if _OPTION_COLUMN[k] in stored else d for k, d in OPTION_DEFAULTS.items()}
+
+
+class OptionsInput(BaseModel):
+    lineEntry: bool | None = None
+
+
+def set_options(body: OptionsInput, user_id: int) -> dict[str, bool]:
+    return with_tx(lambda conn: _set_options(conn, body, user_id))
+
+
+def _set_options(conn: Connection, body: OptionsInput, user_id: int) -> dict[str, bool]:
+    before = options(conn)
+    for k, v in body.model_dump(exclude_none=True).items():
+        execute(conn, "INSERT INTO app_option (name, value, updated_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value), updated_by = VALUES(updated_by)",
+                [_OPTION_COLUMN[k], "1" if v else "0", user_id])
+    after = options(conn)
+    if after != before:
+        _audit(conn, user_id, "app_option", None, "update", before, after)
+    return after
 
 
 Kind = Literal["color", "size"]

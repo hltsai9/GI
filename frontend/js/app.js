@@ -16,6 +16,15 @@ const TABS = [
   { id: 'settings', label: 'Settings', icon: 'gearSix' },
 ];
 
+// iPhone and iPad Safari zoom the whole page in when a box with text under 16px is tapped, and grid numbers are
+// 15px. maximum-scale=1 stops that automatic zoom only; iOS still lets people pinch to zoom. Other phones never
+// auto-zoom, so their viewport is left alone (on Android maximum-scale would block pinch zoom).
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS) {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !vp.content.includes('maximum-scale')) vp.content += ', maximum-scale=1';
+}
+
 function setDevice(d) {
   document.documentElement.dataset.device = d;
   document.documentElement.dataset.touch = String(isTouchOnly());

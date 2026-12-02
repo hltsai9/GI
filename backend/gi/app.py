@@ -14,7 +14,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -22,7 +22,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import xlsx
 from .auth import HttpError, User, current_user, require_role, unlock_admin
 from .config import config
-from .db import connect, db_reachable, execute, one, rows, with_named_lock
+from .db import connect, db_reachable, execute, one, rows, with_named_lock, with_tx
 from .importing import get_issue_source, get_master_source
 from .importing import master as barcode_master
 from .importing.csv_upload import CsvError, import_rows, run_progress
@@ -49,6 +49,15 @@ class Startup:
 
 class MinInput(BaseModel):
     min: int | None = Field(..., ge=1)
+
+
+class MinItem(BaseModel):
+    stockItemId: int
+    min: int | None = Field(..., ge=1)
+
+
+class MinimumsInput(BaseModel):
+    items: list[MinItem] = Field(..., max_length=2000)
 
 
 class ValueInput(BaseModel):
@@ -160,6 +169,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
     def me(u: User = user):
         return {"id": u.id, "name": u.name, "role": u.role}
 
+    @app.put("/api/options")
+    def put_options(body: settings.OptionsInput, u: User = admin):
+        """Site-wide options (Settings › Options): admin only."""
+        return settings.set_options(body, u.id)
+
     @app.get("/api/meta", dependencies=[user])
     def get_meta():
         with connect() as c:
@@ -211,6 +225,12 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         with connect() as c:
             return stock.set_minimum(c, item_id, body.min, u.id)
 
+    @app.put("/api/stock/minimums")
+    def set_minimums(body: MinimumsInput, u: User = lead):
+        """Several minimums in one save and one transaction (lead or admin)."""
+        items = [(x.stockItemId, x.min) for x in body.items]
+        return with_tx(lambda c: stock.set_minimums(c, items, u.id))
+
     # ---- Counts and corrections
     @app.get("/api/starting-counts", dependencies=[user])
     def get_starting_counts():
@@ -223,7 +243,8 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         return counts.reset_starting_count(location_id, u.id)
 
     @app.post("/api/starting-counts", status_code=201)
-    def post_starting_count(body: counts.StartingCountInput, u: User = floor_or_lead):
+    def post_starting_count(body: counts.StartingCountInput, u: User = admin):
+        """The full count (starting count) is for admins only (decided 2026-12-02)."""
         return counts.save_starting_count(body, u.id)
 
     @app.get("/api/corrections", dependencies=[user])
@@ -233,6 +254,10 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/corrections", status_code=201)
     def post_correction(body: counts.CorrectionInput, u: User = floor_or_lead):
+        # Only an admin's full spot check (Settings › Full count) may set a location's Unregistered back to 0;
+        # floor staff and the lead correct items only (decided 2026-12-02).
+        if body.clearUnregistered and u.role != "admin":
+            raise HttpError(403, "only an admin can do a full count, which clears the unregistered count")
         return counts.save_correction(body, u.id)
 
     # ---- Trends
@@ -491,6 +516,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         if path.startswith("api/") or path == "api" or not has_page:
             raise HttpError(404, "not found")
         f = (root / path).resolve()
+        if path and f.is_dir() and f.is_relative_to(root) and (f / "index.html").is_file():
+            # A folder with its own page, e.g. the user-flow prototype at /flows/.
+            if not path.endswith("/"):
+                return RedirectResponse(f"/{path}/", status_code=308)
+            return FileResponse(f / "index.html", headers={"Cache-Control": "no-cache"})
         if path and f.is_file() and f.is_relative_to(root) and f.name != "config.local.js":
             # No build step and no hashed file names: let browsers revalidate everything (cheap 304s).
             return FileResponse(f, headers={"Cache-Control": "no-cache"})

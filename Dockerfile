@@ -24,6 +24,9 @@ RUN --mount=type=secret,id=company_ca \
 COPY backend/gi ./backend/gi
 COPY backend/db ./backend/db
 COPY frontend ./frontend
+# The user-flow prototype (design review), served at /flows/.
+COPY design/flows/index.html ./frontend/flows/index.html
+COPY design/flows/screens ./frontend/flows/screens
 
 # Runs as non-root user 1000 (numeric, so it works on any base image and with runAsNonRoot in Kubernetes).
 USER 1000

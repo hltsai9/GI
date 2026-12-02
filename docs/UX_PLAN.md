@@ -1,7 +1,8 @@
 # Phone UX review and improvement plan
 
 Reviewed 2026-11-24 on an iPhone 13–sized screen (390 × 844), as floor staff and as admin, with the demo data.
-Screenshots: [docs/ux-review](./ux-review/). Requirements: [URD](./URD.md). Nothing here is built yet; the
+Screenshots: [docs/ux-review](./ux-review/). User flows as a clickable prototype (real screens, 2026-12-02):
+[design/flows](../design/flows/index.html), online at https://hltsai9.github.io/GI/flows/. Requirements: [URD](./URD.md). Nothing here is built yet; the
 decisions marked **(your call)** need an answer first.
 
 ## Who uses it on a phone, and when
@@ -76,7 +77,7 @@ Built as planned, with these choices:
 - Full count keeps every size and color (counting needs them all), but gets the readable column names;
 - the Daily grid's two numbers per cell stay for now (Phase 3.4).
 
-1. Inputs at 16 px on phones (stops the iPhone zoom).
+1. Inputs at 16 px on phones (stops the iPhone zoom). *Since 2026-12-02 grid number boxes are 15px like the other grids; on iPhone/iPad the zoom is stopped with `maximum-scale=1` instead (pinch zoom still works there).*
 2. Text size: tab labels, section labels and table headers at least 13 px on phones.
 3. Grids: hide colors and sizes that are empty everywhere for that garment and location, with a "Show all" switch;
    full column names (rotate or abbreviate with a legend: WH, BU, BK…).

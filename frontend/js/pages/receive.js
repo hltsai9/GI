@@ -73,7 +73,10 @@ function NewDelivery({ meta, canPost }) {
   };
   const [lines, setLinesRaw] = state('receive.lines', loadDraft);
   const [busy, setBusy] = state('receive.busy', false);
-  const [mode, setModeRaw] = state('receive.mode', () => { try { return localStorage.getItem(MODE_KEY) === 'lines' ? 'lines' : 'grid'; } catch { return 'grid'; } });
+  const [chosenMode, setModeRaw] = state('receive.mode', () => { try { return localStorage.getItem(MODE_KEY) === 'lines' ? 'lines' : 'grid'; } catch { return 'grid'; } });
+  // "One line at a time" is offered only when an admin turned it on (Settings › Options; off by default).
+  const lineEntry = meta.options?.lineEntry === true;
+  const mode = lineEntry ? chosenMode : 'grid';
   const setMode = (m) => { setModeRaw(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ } };
   const [posted, setPosted] = flash('receive.posted');
   // RCV-07: the draft survives a reload or a dropped connection.
@@ -119,7 +122,7 @@ function NewDelivery({ meta, canPost }) {
     h('div', { class: 'p-body' },
       posted && Msg({ tag: 'Posted', text: posted }),
       ErrorNote(errorOf('receive')),
-      Seg({ label: 'Entry', value: mode, onChange: setMode, optStyle: { minHeight: 36, fontSize: 13.5 },
+      lineEntry && Seg({ label: 'Entry', value: mode, onChange: setMode, optStyle: { minHeight: 36, fontSize: 13.5 },
         options: [{ value: 'grid', label: 'Size × color grid' }, { value: 'lines', label: 'One line at a time' }] }),
       mode === 'grid' ? GridEntry({ meta, form, setForm, lines, setLines, unitOf }) : [
       h('div', { class: 'fields' },
@@ -197,10 +200,10 @@ tg.rows.map((r) => h('div', { style: { display: 'grid', gridTemplateColumns: col
           const v = qtyOf(r.sizeId, c.colorId);
           const color = tg.colors.find((x) => x.id === c.colorId)?.name;
           return h('input', {
-            class: 'input num entry-cell', inputmode: 'numeric', enterkeyhint: 'next', 'aria-label': `${r.size} ${color}`,
+            class: 'input num grid-input entry-cell', inputmode: 'numeric', enterkeyhint: 'next', 'aria-label': `${r.size} ${color}`,
             value: v ? String(v) : '', placeholder: '·',
             onFocus: selectAll, onInput: (e) => setQty(r.sizeId, c.colorId, e.target.value.replace(/\D/g, '')), onKeyDown: next,
-            style: { minHeight: 48, textAlign: 'center', fontWeight: 600, fontSize: 18, padding: '6px 2px',
+            style: {
               background: v ? 'var(--color-accent-100)' : null, borderColor: v ? 'var(--color-accent)' : null },
           });
         })))),
@@ -229,7 +232,9 @@ function History({ canEdit, isAdmin }) {
   const plural = (g) => (g === 'Boots' ? 'Boots' : g);
 
   const save = (d, voidAll = false) => attempt('history', async () => {
-    const r = await api(`/deliveries/${d.id}/correction`, { method: 'POST', json: { void: voidAll, lines: Object.entries(draft).map(([lineId, qty]) => ({ lineId: Number(lineId), qty })) } });
+    const lines = voidAll ? [] : d.lines.filter((l) => draft[l.id] !== undefined && draft[l.id] !== '' && Number(draft[l.id]) !== l.qty_current)
+      .map((l) => ({ lineId: l.id, qty: Number(draft[l.id]) }));
+    const r = await api(`/deliveries/${d.id}/correction`, { method: 'POST', json: { void: voidAll, lines } });
     setSaved(`${fmtWhen(d.receivedAt)} · stock ${sign(r.totalDelta)}`);
     setOpen(null);
     setDraft({});
@@ -251,8 +256,11 @@ function History({ canEdit, isAdmin }) {
     (data ?? []).map((d) => {
       const total = perUnit(d.lines.map((l) => ({ unit: l.unit, qty: l.qty_current })));
       const isOpen = open === d.id;
-      const diff = d.lines.reduce((s, l) => s + ((draft[l.id] ?? l.qty_current) - l.qty_current), 0);
-      const changed = d.lines.some((l) => draft[l.id] !== undefined && draft[l.id] !== l.qty_current);
+      // Typed quantities: draft holds the text of each changed box ('' while a box is being retyped).
+      const qtyOf = (l) => (draft[l.id] === undefined || draft[l.id] === '' ? l.qty_current : Number(draft[l.id]));
+      const edits = d.lines.filter((l) => qtyOf(l) !== l.qty_current);
+      const diff = edits.reduce((s, l) => s + (qtyOf(l) - l.qty_current), 0);
+      const changed = edits.length > 0;
       const last = d.corrections[d.corrections.length - 1];
       const editable = canEdit && d.status !== 'voided';
       return h('div', { style: { display: 'flex', flexDirection: 'column' } },
@@ -269,7 +277,7 @@ function History({ canEdit, isAdmin }) {
           last && h('div', { style: { fontSize: 13, fontStyle: 'italic', color: 'var(--color-neutral-700)', paddingBottom: 4 } },
             `${last.isVoid ? 'Voided' : 'Corrected'} ${fmtWhen(last.at)} by ${last.by} · ${sign(last.totalDelta)} items`),
           d.lines.map((l) => {
-            const q = draft[l.id] ?? l.qty_current;
+            const q = qtyOf(l);
             const moved = q !== l.qty_current;
             return h('div', { class: 'line', style: { padding: '6px 0' } },
               GIcon({ name: l.icon, size: 24, color: 'var(--color-accent-700)' }),
@@ -278,13 +286,23 @@ function History({ canEdit, isAdmin }) {
                 h('div', { style: { fontSize: 12, color: moved ? 'var(--color-accent-2-700)' : 'var(--color-neutral-700)' } },
                   `${l.color} · ${l.size} · ${l.location}${moved ? ` · was ${l.qty_current}` : ''}`)),
               editable
-                ? Stepper({ label: 'quantity', value: q, size: 16, width: 36, onChange: (v) => setDraft({ ...draft, [l.id]: v }) })
+                ? h('input', { class: 'input num grid-input fix-qty', inputmode: 'numeric', enterkeyhint: 'next', 'aria-label': `${plural(l.garment)} ${l.color} ${l.size} ${l.location}: quantity`,
+                  value: draft[l.id] ?? String(l.qty_current), onFocus: selectAll,
+                  onKeyDown: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...document.querySelectorAll('.fix-qty')]; all[all.indexOf(e.target) + 1]?.focus(); },
+                  onInput: (e) => setDraft({ ...draft, [l.id]: e.target.value.replace(/\D/g, '') }),
+                  style: { width: 64, background: moved ? 'var(--color-accent-2-100)' : null, borderColor: moved ? 'var(--color-accent-2-700)' : null } })
                 : h('span', { class: 'num', style: { fontWeight: 600 } }, q),
               Unit(l.unit));
           }),
-          h('div', { style: { fontSize: 14, padding: '6px 0', color: changed ? 'var(--color-accent-2-700)' : 'var(--color-neutral-700)' } },
-            !changed ? 'Tap − / + to fix a quantity.' : diff === 0 ? 'Quantities moved, total unchanged.'
-              : `${sign(diff)} items will be ${diff > 0 ? 'added to' : 'taken out of'} stock`),
+          !changed && editable && h('div', { style: { fontSize: 14, padding: '6px 0', color: 'var(--color-neutral-700)' } }, 'Tap a quantity and type the right number.'),
+          changed && h('div', { style: { display: 'flex', flexDirection: 'column', padding: '8px 0 6px' } },
+            h('h6', { style: { margin: '0 0 4px', color: 'var(--color-neutral-700)' } }, `To correct · ${edits.length}`),
+            edits.map((l) => h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, padding: '3px 0', fontSize: 14 } },
+              h('div', { style: { fontWeight: 600 } }, `${plural(l.garment)} · ${l.color} · ${l.size} · ${l.location}`),
+              h('div', { class: 'num' }, `${l.qty_current} → `, h('b', null, qtyOf(l)),
+                h('span', { style: { color: 'var(--color-accent-2-700)', marginLeft: 6 } }, sign(qtyOf(l) - l.qty_current))))),
+            h('div', { style: { fontSize: 14, paddingTop: 4, color: 'var(--color-accent-2-700)' } },
+              diff === 0 ? 'Quantities moved, total unchanged.' : `${sign(diff)} items will be ${diff > 0 ? 'added to' : 'taken out of'} stock`)),
           editable && h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
             h('button', { class: 'btn btn-primary', disabled: !changed, onClick: () => save(d), style: { minHeight: 44 } }, 'Save correction'),
             h('button', { class: 'btn btn-ghost', onClick: () => setOpen(null), style: { minHeight: 44 } }, 'Cancel'),

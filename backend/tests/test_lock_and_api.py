@@ -58,6 +58,12 @@ def test_api_basics(tmp_path):
     page = c.get("/trends")
     assert page.status_code == 200 and "GI" in page.text and page.headers["cache-control"] == "no-cache"
     assert c.get("/missing.js").status_code == 404
+    # a folder with its own page (the user-flow prototype at /flows/)
+    (tmp_path / "flows").mkdir()
+    (tmp_path / "flows" / "index.html").write_text("<title>flows</title>")
+    r = c.get("/flows", follow_redirects=False)
+    assert r.status_code == 308 and r.headers["location"] == "/flows/"
+    assert "flows" in c.get("/flows/").text
 
 
 def test_server_starts_without_the_database_and_reports_it(monkeypatch):
@@ -102,11 +108,16 @@ def test_floor_staff_settings_rights_locations_and_units():
     meta = c.get("/api/meta", headers=floor).json()
     assert [l["code"] for l in meta["locations"]] == ["P1", "P2"]
     assert {t["code"]: t["unit"] for t in meta["types"]} == {"GOWN": "pieces", "HOOD": "pieces", "BOOT": "pairs"}
-    # Sizes & colors, corrections and the full count: floor staff, lead and admin.
+    # Sizes & colors and corrections: floor staff, lead and admin. The full count: admin only.
     assert c.post("/api/colors", json={"value": "Teal"}, headers=floor).status_code == 201
     gown = next(t["id"] for t in meta["types"] if t["code"] == "GOWN")
     item = {"garmentTypeId": gown, "colorId": meta["colors"][0]["id"], "sizeId": meta["sizes"][0]["id"], "qty": 5}
     assert c.post("/api/corrections", json={"reason": "found", "locationId": meta["locations"][0]["id"], "items": [item]}, headers=floor).status_code == 201
+    loc = meta["locations"][0]["id"]
+    for who in ("dev-floor", "dev-lead"):
+        h = {"x-dev-user": who}
+        assert c.post("/api/starting-counts", json={"locationId": loc, "asOf": "2026-11-01T08:00:00Z", "counts": [item]}, headers=h).status_code == 403
+        assert c.post("/api/corrections", json={"reason": "spot_check", "locationId": loc, "items": [item], "clearUnregistered": True}, headers=h).status_code == 403
     # Viewers still cannot change anything; data quality stays lead/admin.
     assert c.post("/api/colors", json={"value": "Mint"}, headers={"x-dev-user": "dev-viewer"}).status_code == 403
     assert c.put("/api/data-quality/excluded", json={"barcode": "x", "excluded": True}, headers=floor).status_code == 403
@@ -136,3 +147,16 @@ def test_refuses_a_database_from_before_the_consolidation():
         with root.cursor() as cur:
             cur.execute("DROP DATABASE gi_old_test")
         root.close()
+
+
+@pytest.mark.usefixtures("fresh_db")
+def test_line_entry_option_is_off_by_default_and_admin_only():
+    from conftest import admin_headers
+    from gi.app import build_app
+    c = TestClient(build_app())
+    lead = {"x-dev-user": "dev-lead"}
+    assert c.get("/api/meta", headers=lead).json()["options"] == {"lineEntry": False}
+    assert c.put("/api/options", json={"lineEntry": True}, headers=lead).status_code == 403
+    assert c.put("/api/options", json={"lineEntry": True}, headers=admin_headers()).json() == {"lineEntry": True}
+    assert c.get("/api/meta", headers=lead).json()["options"] == {"lineEntry": True}
+    assert c.put("/api/options", json={"lineEntry": False}, headers=admin_headers()).json() == {"lineEntry": False}

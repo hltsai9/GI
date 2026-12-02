@@ -131,6 +131,33 @@ def stock_item_detail(conn: Connection, item_id: int, now: datetime | None = Non
             "lastDelivery": {"at": iso(last["received_at"]), "qty": last["qty"]} if last else None}
 
 
+def set_minimums(conn: Connection, items: list[tuple[int, int | None]], user_id: int) -> dict:
+    """Several minimums in one save (Stock › Grid › Minimums). None removes an item's minimum (it leaves Reorder).
+    All or nothing: an unknown item, or the unregistered bucket, refuses the whole save."""
+    import json
+
+    ids = [i for i, _ in items]
+    if len(set(ids)) != len(ids):
+        raise HttpError(400, "an item appears twice")
+    if not ids:
+        return {"changed": 0}
+    marks = ",".join("?" * len(ids))
+    found = {r["id"]: r for r in rows(conn, f"""SELECT si.id, si.min_qty, g.is_system FROM stock_item si
+                                                JOIN garment_type g ON g.id = si.garment_type_id WHERE si.id IN ({marks})""", ids)}
+    for i in ids:
+        if i not in found or found[i]["is_system"]:
+            raise HttpError(404, f"stock item {i} not found")
+    changed = 0
+    for i, m in items:
+        if found[i]["min_qty"] == m:
+            continue
+        execute(conn, "UPDATE stock_item SET min_qty = ? WHERE id = ?", [m, i])
+        execute(conn, "INSERT INTO audit_log (user_id, entity, entity_id, action, before_json, after_json) VALUES (?, 'stock_item.min_qty', ?, 'update', ?, ?)",
+                [user_id, str(i), json.dumps({"min": found[i]["min_qty"]}), json.dumps({"min": m})])
+        changed += 1
+    return {"changed": changed}
+
+
 def set_minimum(conn: Connection, item_id: int, min_qty: int | None, user_id: int) -> dict:
     import json
 

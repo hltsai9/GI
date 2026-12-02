@@ -5,6 +5,82 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-02
+
+### Receive › History: type the right quantity
+- **Asked for:** fixing a delivery should work like the other grids: type the number, not tap − / +.
+- Each line of an opened delivery now has a number box. Tap it, type the right quantity (the old number is selected, so typing replaces it); Enter moves to the next line.
+- Every change is listed under the lines ("10 → 12, +2") with what it does to stock. **One Save correction** sends them all; nothing is sent before (HIS-02, HIS-03).
+
+### Settings › Options: "One line at a time" switch (admin)
+- **Asked for:** an admin switch for "One line at a time" in Receive › New delivery, off by default.
+- New admin-only section **Settings › Options** with the switch. Off (the default): New delivery shows only the size × color grid and the Entry choice is hidden. On: floor staff can pick the line-by-line entry again (RCV-09).
+- Stored in a new `app_option` table (migration `007_app_option.sql`, runs on its own at start-up); every change is audited.
+
+### Smaller numbers in the entry grids
+- **Asked for:** the typing grids (Receive › New delivery, Stock › Grid › Minimums, Settings › Full count and Correct stock) used bigger numbers than Stock › Grid › On hand and Trends › Daily grid; the smaller look is preferred.
+- All of them now use one shared style at **15px** on laptops, the same as Stock › Grid.
+- **Follow-up, same day: one size in every grid, phones included.** The phones had stayed at 16px (iPhone Safari zooms the page in when you tap a box with smaller text). Asked for every grid to match Trends › Daily grid, so the typing grids are now 15px semibold on phones too. To stop the iPhone zoom another way, the page tells iPhones and iPads not to zoom in on tap (`maximum-scale=1`); people can still pinch to zoom there. Android phones never zoom on tap and are left unchanged.
+  - Found on the way: an older phone rule made every text box 16px and outranked the grid style, so the grids were 16px on all phones, not only iPhones. The grid style now wins.
+
+### User flows page: Next runs through all flows; the phone opens in the middle
+- **Reported:** at the last step of the first flow (Go-live), Next did nothing. The steps were stored in a different order from the one on the page; Next now follows the page, so it runs from Go-live into Floor staff, then Cleanroom lead, then Admin. The button names the next flow ("Floor staff →").
+- **Asked for:** the phone in the middle of the screen, with the rest as background. Picking a step, ▶ Play or an app-map section now opens the phone in the centre over a dimmed page. The step text and Back / Next sit beside it (under it on a phone), and the flow's name and a dot per step (dashed dots = tab or menu taps) on the other side. Close with ×, Esc or a click on the dimmed area. A link to a step (`/flows/#floor-0008`) still opens that step.
+- The page itself now uses the full width for the app map and the flows.
+
+### User flows page: a list of short flows, each with its purpose
+- **Asked for:** instead of one long flow per role, a list of flows that each say what they are for.
+- The page now lists **15 short flows**, grouped by who does them, each a card with a picture, what it is for, the number of steps and the screen it happens on:
+  - Going live: *Go live at a location* (once per location).
+  - Floor staff: *Receive a delivery*, *Fix a past delivery*, *Correct stock*.
+  - Cleanroom lead: *See what to reorder*, *Change one minimum*, *Set many minimums at once*, *Look at trends*, *Find unregistered barcodes*.
+  - Admin: *Sign in as admin*, *Load issue data from files*, *Map Oracle values*, *Change site options*, *Enter a full count*, *Delete a test delivery*.
+- A card plays only that flow in the phone in the middle; its name and purpose stay beside the phone. At the end, Next offers the next flow in the list, and × goes back to the list. Links: `/flows/#receive` (or `#receive/3` for step 3); older step links still work.
+- The screens are the same captures, cut into jobs on the page; no new screenshots were needed.
+
+### The flow page ships with GI (`/flows/`)
+- **Asked:** how to put the flow page in our own environment. It is now part of the GI image: the Dockerfile copies `design/flows/index.html` and its screens into the web page, and GI serves it at **`https://<GI address>/flows/`** (an address without the closing slash is redirected). No pipeline change is needed; the next build and deploy brings it along. The capture script and the mockups stay out of the image.
+- It adds about 7 MB of screenshots to the image. The page loads its font from Google Fonts; where that is blocked, it falls back to Georgia and still works.
+
+### Checks
+- Prototype (`/flows/`) recaptured: the History steps show typing, the Admin flow shows Settings › Options, and the app map lists Options. Demo data refreshed.
+- Prototype recaptured again with the 15px phone grids. 81 backend tests and 7 frontend tests pass. The image build itself could not be tried here (no Docker daemon in this sandbox).
+
+### Minimums: typed, and saved once
+- **Problem reported:** setting a minimum with − / + was slow, and every tap was saved to the database straight away.
+- **Changed (Stock › Grid, lead and admin):**
+  - **Tapping an item** opens its sheet with the minimum in a number field. Type the number (the old one is selected, so typing replaces it) and tap **Save**: one save.
+  - **Many at once:** a new **On hand / Minimums** switch above the grid. In Minimums, every box is that size and color's minimum. Type the numbers (Enter moves to the next box), switch garment or location for more, and tap **Save N minimums**. Changed boxes are marked and listed; nothing is sent until Save. Clearing a box removes the minimum (the item leaves Reorder).
+  - All of them are saved in **one request and one transaction** (new `PUT /api/stock/minimums`). If one item is unknown, nothing is saved. Each change is still written to the audit log.
+- Requirements: GRD-03 updated, GRD-07 added. User guide and the shared getting-started page updated.
+- Tested: 80 backend tests pass (new: several minimums in one save; floor staff refused; an unknown item saves nothing). Tried on a phone-sized screen: one request per save.
+
+### User flows: every tap is now a step
+- **Asked:** the steps should be clearer, with screenshots of which tab and which section to tap.
+- **Changed:** the prototype now has a step for every tap on the way: the bottom tab (Settings, Stock…), opening the Settings **Section** menu (shown open), choosing the section, and the switches at the top of a page (Grid, History, Minimums…). These "getting there" steps are the smaller dashed boxes in each flow, so the main steps still stand out. 81 screens in all.
+- Each step now says **where** you are (e.g. *Settings › Correct stock*). Go-live starts with "signed in as admin". The lead's flow shows the new way to set minimums.
+
+### Full count is now admin only
+- **Question answered: what is a "spot check"?** GI used the word for two things:
+  - a **full spot check** in *Settings › Full count*: everything at a location is counted, and the location's *Unregistered* count goes back to 0;
+  - the **reason "Spot check"** in *Correct stock*: a few items counted. This never changes *Unregistered*, and nobody can type a number for *Unregistered* anywhere.
+- **Problem found:** floor staff could open *Full count*, and once the starting count existed, their full spot check reset *Unregistered*. The requirement (DQ-06) only gave that to the lead.
+- **Decided:** only an **admin** can use *Settings › Full count*, for both the starting count and later full spot checks. Floor staff count the shelves; the admin enters the numbers. Floor staff and the cleanroom lead fix stock with *Correct stock* only.
+  - The section is hidden from everyone but admins.
+  - The server refuses a starting count, or a correction that clears *Unregistered*, from anyone but an admin, so it can't be done around the screen either.
+  - Tested: 79 backend tests pass; the API test now checks that floor staff and the lead are refused both.
+- **Docs updated:** URD (roles, DQ-06, ADJ-05, decisions), build plan, user guide (How to start step 4 is for the admin; *Count everything* moved to the admin section), and the shared getting-started page.
+- **Prototype updated:** the floor staff flow ends at *Correct stock*; the full spot check is now a step in the admin flow, and go-live step 4 is marked admin. Screens recaptured.
+
+### User flows: a clickable prototype for design review
+- **Asked:** a page with a prototype and the user flows. Agreed: a flow map you can click through, covering go-live, floor staff, the cleanroom lead and the admin, kept in the repository for design review.
+- **Built:** `design/flows/index.html`, also published with the demo at https://hltsai9.github.io/GI/flows/.
+  - An **app map**: the four tabs and their sections, with dots for who can use each.
+  - Four **flows** of real phone screens (35 in all): Go-live (7 steps), Floor staff every day (12), Cleanroom lead (7), Admin (9).
+  - A **phone viewer**: the pink box marks what to tap; tapping it moves to the next step. Each step has a short explanation. Each step has its own link, e.g. `#floor-3`.
+- **Screens are not drawn by hand:** a script (`design/flows/capture.js`) runs through the real app with the demo data and takes them. After changing a screen, run it again to refresh the page (steps are in the script's header).
+- Nothing in the app itself changed.
+
 ## 2026-12-01
 
 ### Data quality page faster as issue history grows (step 1)

@@ -18,6 +18,7 @@ How issues are counted:
 - [Kubernetes with Azure DevOps](docs/KUBERNETES_DEPLOYMENT.md) — deploying to the company cluster
 - [Release notes](docs/RELEASE_NOTES.md) — what changed each day (Phoenix time)
 - [UI mockups](design/mockups/) — open the `.dc.html` files in a browser
+- [User flows](design/flows/index.html) — a list of short flows (one per job, with its purpose), each clickable on real phone screens; online at https://hltsai9.github.io/GI/flows/, and at `/flows/` on every GI deployment (the Dockerfile copies it into the image)
 
 **Live demo:** https://hltsai9.github.io/GI/ — the frontend with recorded mock data, read-only (see [Demo on GitHub Pages](#demo-on-github-pages)).
 
@@ -35,7 +36,7 @@ requirements.txt      Python packages for the image (requirements-dev.txt adds t
 Dockerfile            one image: Python base image + requirements.txt + backend + web page
 docs/       URD, build plan, to-do list, deployment SOPs, release notes
 deploy/     docker-compose.yml, .env.example, backup.sh (Docker); k8s/ manifests and azure-pipelines.yml (Kubernetes)
-design/     original UI mockups and the Broadsheet design system
+design/     original UI mockups, the Broadsheet design system, and the user-flow prototype (flows/)
 ```
 
 ## Running it locally
