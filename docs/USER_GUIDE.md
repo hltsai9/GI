@@ -45,8 +45,9 @@ can go live on different days.
    - Set **Counting finished at** to the time you finished counting, then **Save starting count** and confirm.
    - From that moment GI's stock for the location starts from your count: garments issued after that time reduce
      it, deliveries add to it. This is done once per location; mistakes later are fixed with *Correct stock*.
-5. **Minimums** — *Stock › Grid* (cleanroom lead). For each garment and location, tap an item and set
-   **Alert below** with − / +. An item below its minimum turns pink (▼) and appears under **Reorder** on
+5. **Minimums** — *Stock › Grid* (cleanroom lead). Switch the grid to **Minimums**: every box is the minimum
+   ("alert below") of that size and color. Type the numbers (**Enter** moves to the next box), switch garment and
+   location for the others, then tap **Save N minimums** once. An item below its minimum turns pink (▼) and appears under **Reorder** on
    *Stock › Summary*; below 1.5 × the minimum it shows grey (▽, close to minimum). Items first created by a delivery
    start with a minimum of 2; items without a minimum never appear under Reorder.
 6. **Check it** — *Stock › Summary*: the numbers should match the shelves. *Settings › Import*: no alerts left
@@ -98,7 +99,9 @@ or location and add more. Pick a reason (Spot check, Damaged, Found, Miscount at
   today. **Unregistered** shows garments issued with a barcode that isn't registered (their size and color are
   unknown). **Reorder** lists the items below their minimum, most urgent first.
 - **Grid:** one garment and location as sizes × colors. Pink **▼** = below minimum, grey **▽** = close to it.
-  Tap a number to see the item and to set its **minimum** (the level that triggers "reorder").
+  Tap a number to see the item; type its **minimum** ("alert below", the level that triggers "reorder") and tap
+  **Save**. To set many at once, switch the grid to **Minimums**, type them, and tap **Save N minimums**. Nothing is
+  saved while you type; clearing a box removes that minimum.
 
 ### Trends
 - **Over time:** stock, deliveries and issues over 7, 14, 30 or 90 days.

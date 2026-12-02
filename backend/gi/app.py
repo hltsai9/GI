@@ -22,7 +22,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import xlsx
 from .auth import HttpError, User, current_user, require_role, unlock_admin
 from .config import config
-from .db import connect, db_reachable, execute, one, rows, with_named_lock
+from .db import connect, db_reachable, execute, one, rows, with_named_lock, with_tx
 from .importing import get_issue_source, get_master_source
 from .importing import master as barcode_master
 from .importing.csv_upload import CsvError, import_rows, run_progress
@@ -49,6 +49,15 @@ class Startup:
 
 class MinInput(BaseModel):
     min: int | None = Field(..., ge=1)
+
+
+class MinItem(BaseModel):
+    stockItemId: int
+    min: int | None = Field(..., ge=1)
+
+
+class MinimumsInput(BaseModel):
+    items: list[MinItem] = Field(..., max_length=2000)
 
 
 class ValueInput(BaseModel):
@@ -210,6 +219,12 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
     def set_min(item_id: int, body: MinInput, u: User = lead):
         with connect() as c:
             return stock.set_minimum(c, item_id, body.min, u.id)
+
+    @app.put("/api/stock/minimums")
+    def set_minimums(body: MinimumsInput, u: User = lead):
+        """Several minimums in one save and one transaction (lead or admin)."""
+        items = [(x.stockItemId, x.min) for x in body.items]
+        return with_tx(lambda c: stock.set_minimums(c, items, u.id))
 
     # ---- Counts and corrections
     @app.get("/api/starting-counts", dependencies=[user])

@@ -200,10 +200,11 @@ The **barcode master** table (`SUIT_BARCODE`, `SUIT_CATEGORY`, `SUIT_TYPE`, `SUI
 |---|---|---|
 | GRD-01 | Choose garment (Gowns / Hoods / Boots, with icons) and location (P1 / P2). | M |
 | GRD-02 | Rows = sizes, columns = colors; each cell shows on hand, colored by status with a text legend; non-stocked cells show "—"; negative cells clearly flagged. | M |
-| GRD-03 | Tapping a cell shows a detail panel: title, status, on hand, minimum with −/+ ("Alert below"), location, issued today, last delivery. | M |
+| GRD-03 | Tapping a cell shows a detail panel: title, status, on hand, minimum typed in a field with Save ("Alert below"; changed 2026-12-02, was −/+ saving on every tap), location, issued today, last delivery. | M |
 | GRD-04 | Changing the minimum takes effect everywhere immediately and is logged. Minimum ≥ 1 once stocked. | M |
 | GRD-05 | Switching garment/location keeps the same color/size selected if it exists, else White · LG. | S |
 | GRD-06 | Selecting a non-stocked cell lets the lead set a minimum to start stocking it. | S |
+| GRD-07 | **Minimums mode** (lead, admin; added 2026-12-02): the grid switches from On hand to Minimums, each box an input with the item's minimum; changed boxes are marked and listed; one **Save** stores all of them (also across garments and locations) in one transaction. An empty box removes the minimum. | M |
 
 ### 6.7 Trends (the lead's three questions)
 

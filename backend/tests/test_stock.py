@@ -102,3 +102,28 @@ def test_grid_with_delivered_and_issued(ids):
         assert cell(30)["delivered"] == 38                                                   # both deliveries
         one_day = stock.stock_grid(c, ids["type"]["GOWN"], ids["loc"]["P1"], day="2026-11-10")
         assert next(x for r in one_day["rows"] if r["size"] == "LG" for x in r["cells"] if x["colorId"] == ids["color"]["White"])["delivered"] == 8
+
+
+def test_several_minimums_in_one_save(ids):
+    from fastapi.testclient import TestClient
+    from gi.app import build_app
+    post_delivery(DeliveryInput(lines=[line(ids, 30), line(ids, 10, "MED"), line(ids, 5, "SM")]), "key-min", user_id("dev-floor"), NOW)
+    with connect() as c:
+        item = {r["size"]: r["id"] for r in rows(c, """SELECT si.id, s.code AS size FROM stock_item si JOIN size s ON s.id = si.size_id
+                                                      JOIN garment_type g ON g.id = si.garment_type_id WHERE g.code = 'GOWN'""")}
+    c = TestClient(build_app())
+    body = {"items": [{"stockItemId": item["LG"], "min": 12}, {"stockItemId": item["MED"], "min": 4}, {"stockItemId": item["SM"], "min": None}]}
+    # Floor staff cannot set minimums; the lead sets several at once.
+    assert c.put("/api/stock/minimums", json=body, headers={"x-dev-user": "dev-floor"}).status_code == 403
+    r = c.put("/api/stock/minimums", json=body, headers={"x-dev-user": "dev-lead"})
+    assert r.status_code == 200
+    with connect() as conn:
+        mins = {i: one(conn, "SELECT min_qty FROM stock_item WHERE id = ?", [i])["min_qty"] for i in item.values()}
+    assert (mins[item["LG"]], mins[item["MED"]], mins[item["SM"]]) == (12, 4, None)
+    # Saving the same again changes nothing; an unknown item refuses the whole save.
+    assert c.put("/api/stock/minimums", json=body, headers={"x-dev-user": "dev-lead"}).json() == {"changed": 0}
+    bad = {"items": [{"stockItemId": item["LG"], "min": 99}, {"stockItemId": 999999, "min": 3}]}
+    assert c.put("/api/stock/minimums", json=bad, headers={"x-dev-user": "dev-lead"}).status_code == 404
+    with connect() as conn:
+        assert one(conn, "SELECT min_qty FROM stock_item WHERE id = ?", [item["LG"]])["min_qty"] == 12
+    assert c.put("/api/stock/minimums", json={"items": [{"stockItemId": item["LG"], "min": 0}]}, headers={"x-dev-user": "dev-lead"}).status_code == 400

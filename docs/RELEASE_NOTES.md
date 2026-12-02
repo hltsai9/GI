@@ -7,6 +7,20 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-12-02
 
+### Minimums: typed, and saved once
+- **Problem reported:** setting a minimum with − / + was slow, and every tap was saved to the database straight away.
+- **Changed (Stock › Grid, lead and admin):**
+  - **Tapping an item** opens its sheet with the minimum in a number field. Type the number (the old one is selected, so typing replaces it) and tap **Save**: one save.
+  - **Many at once:** a new **On hand / Minimums** switch above the grid. In Minimums, every box is that size and color's minimum. Type the numbers (Enter moves to the next box), switch garment or location for more, and tap **Save N minimums**. Changed boxes are marked and listed; nothing is sent until Save. Clearing a box removes the minimum (the item leaves Reorder).
+  - All of them are saved in **one request and one transaction** (new `PUT /api/stock/minimums`). If one item is unknown, nothing is saved. Each change is still written to the audit log.
+- Requirements: GRD-03 updated, GRD-07 added. User guide and the shared getting-started page updated.
+- Tested: 80 backend tests pass (new: several minimums in one save; floor staff refused; an unknown item saves nothing). Tried on a phone-sized screen: one request per save.
+
+### User flows: every tap is now a step
+- **Asked:** the steps should be clearer, with screenshots of which tab and which section to tap.
+- **Changed:** the prototype now has a step for every tap on the way: the bottom tab (Settings, Stock…), opening the Settings **Section** menu (shown open), choosing the section, and the switches at the top of a page (Grid, History, Minimums…). These "getting there" steps are the smaller dashed boxes in each flow, so the main steps still stand out. 81 screens in all.
+- Each step now says **where** you are (e.g. *Settings › Correct stock*). Go-live starts with "signed in as admin". The lead's flow shows the new way to set minimums.
+
 ### Full count is now admin only
 - **Question answered: what is a "spot check"?** GI used the word for two things:
   - a **full spot check** in *Settings › Full count*: everything at a location is counted, and the location's *Unregistered* count goes back to 0;

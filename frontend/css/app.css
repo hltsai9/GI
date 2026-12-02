@@ -119,4 +119,8 @@ details.help[open] summary { margin-bottom: 4px; }
   border-radius: 16px; padding-bottom: 18px; animation: none; }
 [data-device="laptop"] .sheet-grip { display: none; }
 /* Correct stock: GI's number shows as a light placeholder, what you type in full weight. */
+.save-bar { position: sticky; bottom: -16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -20px -16px; padding: 10px 20px 14px; background: var(--color-bg); border-top: 1px solid var(--color-divider); }
+[data-device="laptop"] .save-bar { margin: 0; padding: 12px 0; bottom: -40px; }
+.min-cell::placeholder,
 .correct-cell::placeholder { color: var(--color-neutral-500); font-weight: 400; opacity: 1; }
