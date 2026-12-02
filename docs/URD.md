@@ -78,10 +78,10 @@ stock on hand  =  starting count  +  deliveries (entered in GI)  −  issues (im
 
 | Role | Who | Main tasks | Device |
 |---|---|---|---|
-| **Floor staff** | Cleanroom floor staff receiving the morning delivery (~06:40) | Enter deliveries; fix a wrong delivery entry; the one-off full count before go-live | Phone |
+| **Floor staff** | Cleanroom floor staff receiving the morning delivery (~06:40) | Enter deliveries; fix a wrong delivery entry; stock corrections; count the shelves for the full count (an admin enters it) | Phone |
 | **Cleanroom lead** | Owns stock levels and reordering | Read stock, deliveries and issues; set minimums; manage sizes/colors; stock corrections; map new Oracle values; follow up data quality with the vendor | Laptop, phone |
 | **Viewer** | Fab managers, purchasing | Read stock and trends | Laptop |
-| **Admin** | IT | Users and roles, Oracle connection, value mapping, data-quality patterns, monitoring | Laptop |
+| **Admin** | IT | Users and roles, Oracle connection, value mapping, data-quality patterns, monitoring; **enters the full count** (starting count and full spot checks) — the only role that can, because it resets Unregistered (decided 2026-12-02) | Laptop |
 
 ## 5. Domain model and definitions
 
@@ -96,7 +96,7 @@ stock on hand  =  starting count  +  deliveries (entered in GI)  −  issues (im
 - **Value mapping** — how a value in an Oracle column translates to a GI value (e.g. `SUIT_TYPE` "GOWN" → Gown, a `SUIT_LEVEL` value → P1).
 - **Incomplete issue** — an issue of a garment whose barcode is not registered in the barcode master; Oracle reports it as GOWN / OTHER / OTHER, so its **type, color and size are all unknown** (it may really be a gown, hood or boots).
 - **Unregistered bucket** — per location, a separate stock line ("Unregistered garments · P1") that collects incomplete issues (§6.4). It belongs to no garment type.
-- **Starting count** — the full count by floor staff just before go-live, with an *as-of* time per location. Stock starts from it.
+- **Starting count** — the full count just before go-live (floor staff count, an admin enters it), with an *as-of* time per location. Stock starts from it.
 - **Stock correction** — a change to on hand that is neither a delivery nor an issue (starting count, spot check, damaged, found). Always has a reason and is logged.
 - **On hand** — starting count + deliveries − issues ± corrections. Calculated, never counted routinely.
 - **Days of cover** — on hand ÷ average weekday issues over the last 7 days ("About 4.2 days at the usual rate").
@@ -179,7 +179,7 @@ The **barcode master** table (`SUIT_BARCODE`, `SUIT_CATEGORY`, `SUIT_TYPE`, `SUI
 | DQ-03 | An incomplete row is booked to the **unregistered bucket** for its location — **not** to Gowns, and not to any real item. It counts in **total issued per day** and **location totals**, which stay correct. Per-type numbers (gowns / hoods / boots issued, on hand) exclude it, so each type's stock may be **overstated** and its usage **understated** by part of the bucket. | M |
 | DQ-04 | The unregistered bucket is shown as its own line ("Unregistered garments · P1: −N") on Stock › Summary and below the Stock › Grid, with the notice "N garments issued since the last full check were not registered — stock per garment type, size and color may be overstated by up to N in total." Trends show unregistered issues as their own series / bar segment next to Gowns, Hoods and Boots. | M |
 | DQ-05 | **Data quality report** for the lead: incomplete rows per day and by location, plus the **list of unregistered barcodes** (each barcode seen as GOWN / OTHER / OTHER, how often, first/last seen, exportable as CSV) — so the vendor can register them, and to check whether their fix works. | M |
-| DQ-06 | After a spot check of **all garment types** at a location, the lead enters the counted quantities and clears that location's unregistered bucket in one stock correction (reason "Spot check"), which corrects the real items. While the bucket keeps growing, a regular spot check (e.g. weekly) is recommended — below-minimum alerts can come late because per-item stock reads high. | M |
+| DQ-06 | After a spot check of **all garment types** at a location, an **admin** (only an admin, decided 2026-12-02) enters the counted quantities and clears that location's unregistered bucket in one stock correction (reason "Spot check"), which corrects the real items. While the bucket keeps growing, a regular spot check (e.g. weekly) is recommended — below-minimum alerts can come late because per-item stock reads high. | M |
 | DQ-07 | When the vendor's fix is in place, no GI change is needed: complete rows import normally and the unregistered bucket stops growing. The vendor will **not** correct old rows, so incomplete rows stay in history; Trends by garment type, size and color show them as "Unregistered". | M |
 | DQ-08 | **Late registration** (only if barcodes are registered in the barcode master after being issued — **[OPEN]** TODO): when a barcode in the unregistered list appears in the suit master, GI moves its earlier unknown-bucket issues to the real item (new ledger entries, never edits) and marks them "recovered". | C |
 | DQ-09 | Optional **estimated split** (display only, never in stock): Trends can show the unregistered issues split across types in the same proportions as registered issues that week, clearly labelled "estimated". **[OPEN]** wanted? (TODO) | C |
@@ -235,7 +235,7 @@ The **barcode master** table (`SUIT_BARCODE`, `SUIT_CATEGORY`, `SUIT_TYPE`, `SUI
 | ADJ-02 | Choose garment and location; a size × color grid shows **in system** for every item; enter **counted on the shelf** where it differs; the differences are listed live and several items are saved together (grid layout decided 2026-12-01). | M |
 | ADJ-03 | Reason required: Starting count, Spot check, Damaged, Found, Miscount at delivery, Other (note required for Other). | M |
 | ADJ-04 | Save sets on hand to the counted value and adds to **Recent corrections**: item, reason, date time, "from → to". | M |
-| ADJ-05 | **Starting count** for go-live: floor staff count everything; counts are entered for many items at once (size × color grid per garment and location) or imported from CSV, with an **as-of time** per location (when the count was done). | M |
+| ADJ-05 | **Starting count** for go-live: floor staff count everything; an **admin** enters the counts (Settings › Full count is admin only, decided 2026-12-02) for many items at once (size × color grid per garment and location) or imported from CSV, with an **as-of time** per location (when the count was done). | M |
 | ADJ-06 | Full correction log, filterable by item, reason, user, date. | S |
 | ADJ-07 | Only the lead/admin can make stock corrections. | M |
 
@@ -322,6 +322,7 @@ All open questions are tracked as a checklist in [`TODO.md`](./TODO.md).
 
 ### Decided
 
+- **Full count is admin only** (decided 2026-12-02). Settings › Full count (the starting count and later full spot checks) can be saved only by an admin, because it sets a location's Unregistered count to 0. Floor staff and the cleanroom lead fix stock with Correct stock, which never touches Unregistered. The server refuses both for other roles.
 - Issue data comes from Oracle rows with `STATE = 'EMPLOYEE GOWN ISSUE'`, which covers all garment types; `SUIT_LEVEL` is the location; one row per garment.
 - `SUIT_BARCODE` + `INSERT_TIME` is unique; rows are never edited or deleted.
 - `INSERT_TIME` = scan time = issue time, in **Phoenix time**. `RECTIME` is **not used** (decided 2026-11-23). Records usually reach the database within about 15 hours of the scan.

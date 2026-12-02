@@ -7,6 +7,18 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-12-02
 
+### Full count is now admin only
+- **Question answered: what is a "spot check"?** GI used the word for two things:
+  - a **full spot check** in *Settings › Full count*: everything at a location is counted, and the location's *Unregistered* count goes back to 0;
+  - the **reason "Spot check"** in *Correct stock*: a few items counted. This never changes *Unregistered*, and nobody can type a number for *Unregistered* anywhere.
+- **Problem found:** floor staff could open *Full count*, and once the starting count existed, their full spot check reset *Unregistered*. The requirement (DQ-06) only gave that to the lead.
+- **Decided:** only an **admin** can use *Settings › Full count*, for both the starting count and later full spot checks. Floor staff count the shelves; the admin enters the numbers. Floor staff and the cleanroom lead fix stock with *Correct stock* only.
+  - The section is hidden from everyone but admins.
+  - The server refuses a starting count, or a correction that clears *Unregistered*, from anyone but an admin, so it can't be done around the screen either.
+  - Tested: 79 backend tests pass; the API test now checks that floor staff and the lead are refused both.
+- **Docs updated:** URD (roles, DQ-06, ADJ-05, decisions), build plan, user guide (How to start step 4 is for the admin; *Count everything* moved to the admin section), and the shared getting-started page.
+- **Prototype updated:** the floor staff flow ends at *Correct stock*; the full spot check is now a step in the admin flow, and go-live step 4 is marked admin. Screens recaptured.
+
 ### User flows: a clickable prototype for design review
 - **Asked:** a page with a prototype and the user flows. Agreed: a flow map you can click through, covering go-live, floor staff, the cleanroom lead and the admin, kept in the repository for design review.
 - **Built:** `design/flows/index.html`, also published with the demo at https://hltsai9.github.io/GI/flows/.

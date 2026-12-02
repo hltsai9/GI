@@ -223,7 +223,8 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         return counts.reset_starting_count(location_id, u.id)
 
     @app.post("/api/starting-counts", status_code=201)
-    def post_starting_count(body: counts.StartingCountInput, u: User = floor_or_lead):
+    def post_starting_count(body: counts.StartingCountInput, u: User = admin):
+        """The full count (starting count) is for admins only (decided 2026-12-02)."""
         return counts.save_starting_count(body, u.id)
 
     @app.get("/api/corrections", dependencies=[user])
@@ -233,6 +234,10 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
 
     @app.post("/api/corrections", status_code=201)
     def post_correction(body: counts.CorrectionInput, u: User = floor_or_lead):
+        # Only an admin's full spot check (Settings › Full count) may set a location's Unregistered back to 0;
+        # floor staff and the lead correct items only (decided 2026-12-02).
+        if body.clearUnregistered and u.role != "admin":
+            raise HttpError(403, "only an admin can do a full count, which clears the unregistered count")
         return counts.save_correction(body, u.id)
 
     # ---- Trends

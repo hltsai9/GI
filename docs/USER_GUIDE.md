@@ -19,14 +19,14 @@ Works on a phone (the main way to use it) and on a laptop. On a phone the tabs a
 
 | Role | Can do |
 |---|---|
-| **Floor staff** | Enter and fix deliveries, full count, correct stock, add sizes and colors |
+| **Floor staff** | Enter and fix deliveries, correct stock, add sizes and colors |
 | **Cleanroom lead** | Everything floor staff can, plus minimum stock levels and the data quality page |
-| **Admin** | Everything, plus importing files, mapping Oracle values and checking alerts |
+| **Admin** | Everything, plus importing files, mapping Oracle values, checking alerts and entering the **full count** |
 | **Viewer** | Look only |
 
 ## How to start (go-live, once per location)
 
-Do these in order. Steps 1–3 are for the admin, step 4 for floor staff, step 5 for the cleanroom lead. P1 and P2
+Do these in order. Steps 1–4 are for the admin (floor staff help count in step 4), step 5 for the cleanroom lead. P1 and P2
 can go live on different days.
 
 1. **Sizes and colors** — *Settings › Sizes & colors.* Check that the list matches what is on the shelves (add any
@@ -36,7 +36,7 @@ can go live on different days.
 3. **Oracle values** — *Settings › Oracle values* (admin). Map every value at the top marked **New**: each garment
    type, color, size and location Oracle uses to GI's. Set test areas to **Ignore**. Until a value is mapped, the
    issues that use it wait and don't count.
-4. **Full count (starting count)** — *Settings › Full count* (floor staff), at a quiet moment:
+4. **Full count (starting count)** — *Settings › Full count* (admin only; floor staff count the shelves), at a quiet moment:
    - Count when no delivery is half put away: either shelve the morning delivery **and** enter it in *Receive*
      before you count, or count first and shelve and enter it afterwards. (Counting a delivery that is also entered
      after the count would add it twice; entering one before the count that isn't on the shelves would lose it.)
@@ -56,8 +56,8 @@ can go live on different days.
 - **Floor staff:** enter each delivery when it arrives (*Receive*). Fix a wrong one in *Receive › History*.
 - **Admin (test site without Oracle):** upload the latest issue export, and the barcode master when it changed.
 - **Cleanroom lead:** check **Reorder** on *Stock › Summary*; glance at *Trends*.
-- **From time to time:** a full spot check (*Settings › Full count*) brings the shelves and GI back in line and
-  clears the location's *Unregistered* count.
+- **From time to time:** a full spot check (*Settings › Full count*, entered by an admin) brings the shelves and GI
+  back in line and clears the location's *Unregistered* count.
 - **Trial period:** keep the manual count for the first two weeks and compare it with GI daily; tell the project
   owner about any difference.
 
@@ -84,15 +84,8 @@ What you type is kept on the phone until you post, even if the page reloads or t
 Open the delivery, change a line with **− / +** and tap **Save correction**. Stock changes by the difference and a
 note of the change is kept. **Void delivery** takes all of it out of stock again (you are asked to confirm).
 
-### Count everything — Settings › Full count
-- **First time for a location (starting count):** count everything on the shelves, enter the numbers for each
-  garment (empty boxes count as 0), set **Counting finished at** to when you finished, and tap **Save starting
-  count**. GI's stock for that location starts from this count. It is done **once per location**.
-- **Later (full spot check):** enter what is on the shelves and tap **Save spot check**. Items you leave empty keep
-  their number. This also sets the location's *Unregistered* count back to 0.
-
 ### Fix one or more items — Settings › Correct stock
-For when GI's number is wrong for some items. Choose the garment and location at the top: the grid shows every
+For when GI's number is wrong for some items (floor staff, lead and admin). It never changes the *Unregistered* count. Choose the garment and location at the top: the grid shows every
 size and color, each box with **GI's number in grey**. Type what is **on the shelf** only in the boxes that differ
 (**Enter** moves to the next box). The list under the grid shows each change ("12 → 10, −2"); you can switch garment
 or location and add more. Pick a reason (Spot check, Damaged, Found, Miscount at delivery, Other with a note) and tap
@@ -126,6 +119,12 @@ Garments issued with an unregistered barcode, per day, and the list of those bar
   (admin)** to remove it completely; stock is recalculated. In **Settings › Full count**, **Reset P1 (or P2) starting
   count (admin)** undoes that location's full count, so a new starting count can be entered. Both ask to confirm.
   For a real delivery that was wrong, use **Void delivery** instead.
+- **Settings › Full count (admin only):** count everything at one location and enter it.
+  - **First time (starting count):** count everything on the shelves, enter the numbers for each garment (empty
+    boxes count as 0), set **Counting finished at** to when counting finished, and tap **Save starting count**. GI's
+    stock for that location starts from this count. Done **once per location**.
+  - **Later (full spot check):** enter what is on the shelves and tap **Save spot check**. Items left empty keep their
+    number. This also sets the location's *Unregistered* count back to 0, which is why only an admin can do it.
 - Before people start: see **How to start** above.
 
 ## Good to know

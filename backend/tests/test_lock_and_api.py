@@ -102,11 +102,16 @@ def test_floor_staff_settings_rights_locations_and_units():
     meta = c.get("/api/meta", headers=floor).json()
     assert [l["code"] for l in meta["locations"]] == ["P1", "P2"]
     assert {t["code"]: t["unit"] for t in meta["types"]} == {"GOWN": "pieces", "HOOD": "pieces", "BOOT": "pairs"}
-    # Sizes & colors, corrections and the full count: floor staff, lead and admin.
+    # Sizes & colors and corrections: floor staff, lead and admin. The full count: admin only.
     assert c.post("/api/colors", json={"value": "Teal"}, headers=floor).status_code == 201
     gown = next(t["id"] for t in meta["types"] if t["code"] == "GOWN")
     item = {"garmentTypeId": gown, "colorId": meta["colors"][0]["id"], "sizeId": meta["sizes"][0]["id"], "qty": 5}
     assert c.post("/api/corrections", json={"reason": "found", "locationId": meta["locations"][0]["id"], "items": [item]}, headers=floor).status_code == 201
+    loc = meta["locations"][0]["id"]
+    for who in ("dev-floor", "dev-lead"):
+        h = {"x-dev-user": who}
+        assert c.post("/api/starting-counts", json={"locationId": loc, "asOf": "2026-11-01T08:00:00Z", "counts": [item]}, headers=h).status_code == 403
+        assert c.post("/api/corrections", json={"reason": "spot_check", "locationId": loc, "items": [item], "clearUnregistered": True}, headers=h).status_code == 403
     # Viewers still cannot change anything; data quality stays lead/admin.
     assert c.post("/api/colors", json={"value": "Mint"}, headers={"x-dev-user": "dev-viewer"}).status_code == 403
     assert c.put("/api/data-quality/excluded", json={"barcode": "x", "excluded": True}, headers=floor).status_code == 403

@@ -120,9 +120,6 @@ const tab = (p, name) => p.locator('nav.ph-tabs button', { hasText: name });
     await shot(p, F, 'floor-11', 'Confirm', 'Saving always asks first, in a sheet that works in every phone browser.', p.locator('.sheet .btn-primary'), 'Confirm', { noScroll: true });
     await p.locator('.sheet .btn-primary').click(); await wait(p, 1200);
 
-    await p.evaluate(() => window.scrollTo(0, 0));
-    await section(p, 'Full count');
-    await shot(p, F, 'floor-12', 'Full spot check', 'Settings › Full count: count the shelves and type the numbers. Boxes left empty keep their number. Saving also clears the location\'s "Unregistered" count.', btn(p, 'Save spot check'), 'Save spot check');
     await p.close();
   }
 
@@ -172,6 +169,9 @@ const tab = (p, name) => p.locator('nav.ph-tabs button', { hasText: name });
     await section(p, 'Data quality'); await wait(p, 1000);
     const ties = p.locator('h2, h3, h4, .kicker, summary', { hasText: /disagree|same latest|tie/i }).first();
     await shot(p, A, 'admin-6', 'Data quality (admin view)', 'Admins also see barcodes whose master rows disagree and scans waiting for the barcode master, each with a download.', (await ties.count()) ? ties : btn(p, 'Download Excel'), 'Check the lists');
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await section(p, 'Full count'); await wait(p, 900);
+    await shot(p, A, 'admin-6-b', 'Full spot check (admin only)', 'Settings › Full count is only for admins. After floor staff count every garment at a location, the admin enters it here. Boxes left empty keep their number. Saving sets the location\'s Unregistered count back to 0, which is why floor staff and the lead cannot.', btn(p, 'Save spot check'), 'Save spot check');
     await tab(p, 'Receive').click(); await wait(p);
     await seg(p, 'Receive view', 'History').click(); await wait(p, 1200);
     await p.locator('.p-body button[aria-expanded]').first().click(); await wait(p, 800);
@@ -213,7 +213,7 @@ const tab = (p, name) => p.locator('nav.ph-tabs button', { hasText: name });
     await p.locator('.sheet .btn-primary').click(); await wait(p, 1500);
     await p.reload(); await wait(p, 1500); await section(p, 'Full count'); await seg(p, 'Location', 'P2').click(); await wait(p, 900);
     await p.evaluate(() => window.scrollTo(0, 0));
-    await shot(p, G, 'go-4', '4 · Starting count (floor staff)', 'At a quiet moment, with no delivery half put away. Choose the location, count everything, switch Gowns / Hoods / Boots at the top. Empty boxes count as 0.', seg(p, 'Garment', 'Hoods'), 'Next garment: Hoods');
+    await shot(p, G, 'go-4', '4 · Starting count (admin)', 'Floor staff count the shelves; an admin enters it (Full count is admin only). At a quiet moment, with no delivery half put away. Choose the location, count everything, switch Gowns / Hoods / Boots at the top. Empty boxes count as 0.', seg(p, 'Garment', 'Hoods'), 'Next garment: Hoods');
     const fin = p.locator('input[type="datetime-local"], input[type="time"]').first();
     await shot(p, G, 'go-5', '4 · Counting finished at', 'Set the time counting finished, then Save starting count. From that moment, issues after that time reduce stock and deliveries add to it. Once per location.', btn(p, 'Save starting count'), 'Save starting count');
     await p.close();

@@ -7,7 +7,7 @@ import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, 
 const VIEWS = [
   { value: 'values', label: 'Sizes & colors', kicker: 'Settings', title: 'Sizes and colors', roles: ['floor', 'lead', 'admin'] },
   { value: 'correct', label: 'Correct stock', kicker: 'Settings · stock correction', title: 'Correct a count', roles: ['floor', 'lead', 'admin'] },
-  { value: 'count', label: 'Full count', kicker: 'Settings · full count', title: 'Count everything', roles: ['floor', 'lead', 'admin'] },
+  { value: 'count', label: 'Full count', kicker: 'Settings · full count', title: 'Count everything', roles: ['admin'] }, // only admins (2026-12-02): it resets Unregistered
   { value: 'oracle', label: 'Oracle values', kicker: 'Settings · issue import', title: 'Oracle values', roles: ['admin'] },
   { value: 'quality', label: 'Data quality', kicker: 'Settings · data quality', title: 'Unregistered garments', roles: ['lead', 'admin'] },
   { value: 'import', label: 'Import', kicker: 'Settings · issue import', title: 'Import status', roles: ['admin'] },
