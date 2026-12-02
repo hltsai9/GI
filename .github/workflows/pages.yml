@@ -1,13 +1,13 @@
 # Publishes the read-only demo (the web page with recorded API responses) to GitHub Pages.
 # The web page needs no build: the files in frontend/ are published as they are, with config.js
-# switched to demo mode. The recorded responses live in frontend/demo-data; refresh them with
+# switched to demo mode. The user-flow prototype (design/flows) is published under /flows/. The recorded responses live in frontend/demo-data; refresh them with
 #   cd backend && python -m gi.cli.demo && python -m gi.cli.export_demo
 name: Demo on GitHub Pages
 
 on:
   push:
     branches: [main, claude/admiring-mayer-hd253i]
-    paths: ['frontend/**', '.github/workflows/pages.yml']
+    paths: ['frontend/**', 'design/flows/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,8 @@ jobs:
           mkdir _site
           cp -r frontend/index.html frontend/css frontend/fonts frontend/icons frontend/js frontend/demo-data _site/
           echo 'window.GI_CONFIG = { demo: true };' > _site/config.js
+          mkdir _site/flows
+          cp -r design/flows/index.html design/flows/screens _site/flows/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

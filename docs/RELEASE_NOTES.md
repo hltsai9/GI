@@ -5,6 +5,17 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-02
+
+### User flows: a clickable prototype for design review
+- **Asked:** a page with a prototype and the user flows. Agreed: a flow map you can click through, covering go-live, floor staff, the cleanroom lead and the admin, kept in the repository for design review.
+- **Built:** `design/flows/index.html`, also published with the demo at https://hltsai9.github.io/GI/flows/.
+  - An **app map**: the four tabs and their sections, with dots for who can use each.
+  - Four **flows** of real phone screens (35 in all): Go-live (7 steps), Floor staff every day (12), Cleanroom lead (7), Admin (9).
+  - A **phone viewer**: the pink box marks what to tap; tapping it moves to the next step. Each step has a short explanation. Each step has its own link, e.g. `#floor-3`.
+- **Screens are not drawn by hand:** a script (`design/flows/capture.js`) runs through the real app with the demo data and takes them. After changing a screen, run it again to refresh the page (steps are in the script's header).
+- Nothing in the app itself changed.
+
 ## 2026-12-01
 
 ### Data quality page faster as issue history grows (step 1)

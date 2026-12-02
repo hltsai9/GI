@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GI user flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Broadsheet tokens (frontend/css/broadsheet.css), the subset this page uses. */
+:root {
+  --color-bg: #f3f2f2; --color-surface: #eae9e9; --color-text: #201e1d;
+  --color-accent: #0088b0; --color-accent-100: #e9f8ff; --color-accent-200: #cbeeff; --color-accent-700: #006786;
+  --color-accent-2: #d6006c; --color-accent-2-100: #fff1f4; --color-accent-2-700: #aa0b56;
+  --color-neutral-200: #eae7e7; --color-neutral-300: #d7d3d3; --color-neutral-500: #9b9797; --color-neutral-700: #605d5d;
+  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  --font: "Source Serif 4", Georgia, serif;
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font); }
+body { line-height: 1.45; }
+a { color: var(--color-accent-700); }
+.kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-accent-700); }
+h1 { font-size: 34px; font-weight: 600; margin: 4px 0 6px; line-height: 1.15; }
+h2 { font-size: 21px; font-weight: 600; margin: 0; }
+.muted { color: var(--color-neutral-700); }
+button { font: inherit; color: inherit; }
+
+.page { max-width: 1440px; margin: 0 auto; padding: 28px 28px 60px; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 36px; align-items: start; }
+header.top { grid-column: 1 / -1; border-bottom: 2px solid var(--color-text); padding-bottom: 16px; display: flex; gap: 24px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+header.top p { margin: 0; max-width: 62ch; font-size: 15.5px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--color-neutral-700); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* App map */
+.appmap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 30px; }
+.appmap .tabcol { background: var(--color-surface); padding: 10px 12px 12px; border-radius: 4px; }
+.appmap h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.appmap h3 small { font-weight: 400; font-size: 12px; color: var(--color-neutral-700); }
+.chip { display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--color-divider); border-radius: 2px; padding: 5px 8px; font-size: 13.5px; margin-top: 5px; cursor: pointer; min-height: 32px; align-items: center; }
+.chip:hover { border-color: var(--color-accent); }
+.chip.on { border-color: var(--color-accent); background: var(--color-accent-100); }
+.chip .roles { display: flex; gap: 3px; }
+
+/* Lanes */
+main { min-width: 0; }
+.lane { margin-bottom: 30px; }
+.lane-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--color-text); padding-top: 10px; margin-bottom: 12px; }
+.lane-head .who { font-size: 13.5px; color: var(--color-neutral-700); }
+.lane-head .play { margin-left: auto; background: none; border: 1px solid var(--color-accent); color: var(--color-accent-700); padding: 5px 12px; border-radius: 2px; cursor: pointer; font-size: 13.5px; }
+.lane-head .play:hover { background: var(--color-accent-100); }
+.track { position: relative; display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: thin; }
+.node { flex: none; width: 128px; background: #fff; border: 1px solid var(--color-divider); border-radius: 4px; padding: 6px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: transform .12s, box-shadow .12s; }
+.node:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.node.on { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.node img { width: 100%; aspect-ratio: 390 / 520; object-fit: cover; object-position: top; border-radius: 2px; background: var(--color-surface); display: block; }
+.node .n { font-size: 11.5px; color: var(--color-neutral-700); display: flex; justify-content: space-between; gap: 4px; }
+.node .t { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.arrow { flex: none; width: 26px; display: flex; align-items: center; justify-content: center; color: var(--color-neutral-500); font-size: 18px; }
+.role { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 2px; color: #fff; white-space: nowrap; }
+.r-floor { background: #0088b0; } .r-lead { background: #6a4aa0; } .r-admin { background: #d6006c; } .r-all { background: #605d5d; }
+
+/* Viewer */
+.viewer { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.phone { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 390 / 844; border-radius: 34px; padding: 10px; background: #201e1d; box-shadow: var(--shadow-lg); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: var(--color-bg); }
+.screen img { width: 100%; height: 100%; display: block; }
+.hot { position: absolute; border: 2.5px solid var(--color-accent-2); border-radius: 6px; cursor: pointer; background: color-mix(in srgb, var(--color-accent-2) 10%, transparent); animation: pulse 1.6s ease-out infinite; padding: 0; }
+.hot:focus-visible { outline: 3px solid var(--color-text); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-2) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@media (prefers-reduced-motion: reduce) { .hot { animation: none; } .node { transition: none; } }
+.caption { background: #fff; border: 1px solid var(--color-divider); border-radius: 4px; padding: 12px 14px; }
+.caption .where { font-size: 12.5px; color: var(--color-neutral-700); display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.caption h2 { margin: 4px 0 6px; font-size: 19px; }
+.caption p { margin: 0; font-size: 14.5px; }
+.caption .tap { margin-top: 8px; font-size: 14px; color: var(--color-accent-2-700); font-weight: 600; }
+.nav { display: flex; gap: 8px; }
+.nav button { flex: 1; min-height: 42px; border: 1px solid var(--color-divider); background: #fff; border-radius: 2px; cursor: pointer; font-size: 14.5px; }
+.nav button.primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.nav button:disabled { opacity: .45; cursor: default; }
+.hint { font-size: 12.5px; color: var(--color-neutral-700); text-align: center; }
+footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); border-top: 1px solid var(--color-divider); padding-top: 12px; }
+
+@media (max-width: 980px) {
+  .page { grid-template-columns: 1fr; padding: 18px 16px 40px; gap: 22px; }
+  .viewer { position: static; order: -1; }
+  header.top { order: -2; }
+  .appmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h1 { font-size: 27px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <div class="kicker">GI · Garment Inventory · design review</div>
+      <h1>User flows</h1>
+      <p>How each person moves through GI on a phone: going live, the floor staff's day, the cleanroom lead and the admin.
+        Every screen is a real screenshot of the app (390 px phone, demo data). Pick a step in a flow,
+        then <b>tap the pink box</b> on the phone to go to the next step, or use ← →.</p>
+    </div>
+    <div class="legend">
+      <span><i class="dot r-floor"></i>Floor staff</span>
+      <span><i class="dot r-lead"></i>Cleanroom lead</span>
+      <span><i class="dot r-admin"></i>Admin</span>
+    </div>
+  </header>
+
+  <main>
+    <section aria-label="App map">
+      <div class="kicker" style="margin-bottom:8px">App map · tabs and sections, who can use them</div>
+      <div class="appmap" id="appmap"></div>
+    </section>
+    <div id="lanes"></div>
+  </main>
+
+  <aside class="viewer" aria-label="Prototype">
+    <div class="phone"><div class="screen" id="screen"><img id="shot" alt=""><button class="hot" id="hot" type="button"></button></div></div>
+    <div class="caption" aria-live="polite">
+      <div class="where"><span id="where"></span><span id="role"></span></div>
+      <h2 id="title"></h2>
+      <p id="text"></p>
+      <div class="tap" id="tap"></div>
+    </div>
+    <div class="nav"><button id="prev" type="button">← Back</button><button id="next" class="primary" type="button">Next →</button></div>
+    <div class="hint">Keyboard: ← → · Links to a step: copy the address</div>
+  </aside>
+
+  <footer>Screens captured <span id="captured">2026-12-02</span> from the running app with <code>design/flows/capture.js</code>.
+    Requirements: <code>docs/URD.md</code> · Phone plan: <code>docs/UX_PLAN.md</code> · Steps in words: <code>docs/USER_GUIDE.md</code>.</footer>
+</div>
+
+<script>
+const STEPS = /*steps*/[{"flow":"floor","id":"floor-1","title":"Opens on Receive","text":"Floor staff land on Receive › New delivery. Choose the garment and location once at the top.","tapLabel":"Garment: Gowns","box":{"x":21,"y":231,"w":91,"h":40}},{"flow":"floor","id":"floor-2","title":"Type what came in","text":"Each box is one size and color, always in the same place. Tap a box and type how many came.","tapLabel":"Tap MED · White","box":{"x":76,"y":407,"w":39,"h":48}},{"flow":"floor","id":"floor-3","title":"Enter moves to the next box","text":"Enter (or Next) jumps to the next box. Switch garment or location at the top: what was typed is kept, and stays on the phone until posted.","tapLabel":"Switch to P2","box":{"x":337,"y":231,"w":32,"h":40}},{"flow":"floor","id":"floor-4","title":"Check the total, then post","text":"Buttons under the grid (\"Gowns P1 · 70\") jump back to what was entered. The total sits at the bottom, by the thumb.","tapLabel":"Post delivery","box":{"x":230,"y":723,"w":140,"h":48}},{"flow":"floor","id":"floor-5","title":"Posted","text":"Stock goes up straight away. The grid is empty again for the next delivery.","tapLabel":"History","box":{"x":195,"y":113,"w":175,"h":40}},{"flow":"floor","id":"floor-6","title":"History","text":"Recent deliveries, newest first. Tap one to fix it.","tapLabel":"Open the latest delivery","box":{"x":20,"y":166,"w":350,"h":60}},{"flow":"floor","id":"floor-7","title":"Fix a delivery","text":"Change a line with − / +, then Save correction: stock changes by the difference and a note is kept. Void delivery takes it all out of stock again (asks first).","tapLabel":"Tap + on a line","box":{"x":272,"y":232,"w":44,"h":44}},{"flow":"floor","id":"floor-8","title":"Save the correction","text":"The changed line is marked; Save correction is now active.","tapLabel":"Save correction","box":{"x":20,"y":452,"w":143,"h":44}},{"flow":"floor","id":"floor-9","title":"Correct stock","text":"Settings › Correct stock: every size and color with GI's number in grey. Type what is on the shelf only where it differs.","tapLabel":"Tap MED · White","box":{"x":76,"y":446,"w":39,"h":48}},{"flow":"floor","id":"floor-10","title":"Each change is listed","text":"The list under the grid shows each change (\"12 → 3, −9\"). Switch garment or location to add more. Pick one reason for all of them.","tapLabel":"Pick a reason","box":{"x":20,"y":580,"w":350,"h":54}},{"flow":"floor","id":"floor-11","title":"Confirm","text":"Saving always asks first, in a sheet that works in every phone browser.","tapLabel":"Confirm","box":{"x":20,"y":778,"w":171,"h":48}},{"flow":"floor","id":"floor-12","title":"Full spot check","text":"Settings › Full count: count the shelves and type the numbers. Boxes left empty keep their number. Saving also clears the location's \"Unregistered\" count.","tapLabel":"Save spot check","box":{"x":211,"y":721,"w":159,"h":48}},{"flow":"lead","id":"lead-1","title":"Opens on Stock › Summary","text":"On hand per garment at P1 and P2, with today's ↑ in and ↓ out under each number.","tapLabel":null,"box":null},{"flow":"lead","id":"lead-2","title":"Reorder","text":"Further down: items below their minimum, most urgent first. This is what to order today. Next: the Grid view at the top.","tapLabel":null,"box":null},{"flow":"lead","id":"lead-3","title":"Stock grid","text":"One garment and location as sizes × colors. Pink ▼ = below minimum, grey ▽ = close to it. Empty sizes and colors are trimmed (Show all brings them back).","tapLabel":"Tap a pink ▼ cell","box":{"x":68,"y":247,"w":73,"h":40}},{"flow":"lead","id":"lead-4","title":"Item details and minimum","text":"A sheet opens over the grid: on hand, recent moves, and Alert below with − / +. Changing it moves the item on or off Reorder.","tapLabel":"Raise the minimum","box":{"x":326,"y":708,"w":44,"h":44}},{"flow":"lead","id":"lead-5","title":"Trends › Over time","text":"Stock, deliveries and issues over 7, 14, 30 or 90 days. Touch and drag on a chart to read a day.","tapLabel":"Daily grid","box":{"x":253,"y":113,"w":116,"h":40}},{"flow":"lead","id":"lead-6","title":"Trends › Daily grid","text":"For one day: what was delivered (+) and issued (−) per size and color, with totals. ‹ › changes the day.","tapLabel":"Previous day","box":{"x":20,"y":224,"w":44,"h":44}},{"flow":"lead","id":"lead-7","title":"Data quality","text":"Garments issued with a barcode that isn't registered, per day. Download the list for the vendor as Excel (all 16 digits kept).","tapLabel":"Download Excel","box":{"x":263,"y":452,"w":107,"h":56}},{"flow":"admin","id":"admin-1-a","title":"Sign in as admin","text":"Settings › This device. Until company sign-in (SSO) is connected, each person picks their role here. Admin is locked.","tapLabel":"Open \"Signed in as\"","box":{"x":20,"y":385,"w":350,"h":54}},{"flow":"admin","id":"admin-1-b","title":"Type the admin passcode","text":"Choosing Admin asks for the passcode (kept in a secret pipeline variable). The phone remembers it until someone switches user.","tapLabel":"Unlock","box":{"x":284,"y":488,"w":86,"h":44}},{"flow":"admin","id":"admin-2","title":"Import: issue table","text":"Settings › Import. Without an Oracle connection, upload the issue-table export (CSV). A progress bar shows the upload and the import.","tapLabel":"Choose the issue file","box":{"x":75,"y":413,"w":1,"h":1}},{"flow":"admin","id":"admin-3","title":"Import: barcode master","text":"The barcode master export goes here too: checked first, then saved in the background. With Oracle, both are read automatically.","tapLabel":"Choose the barcode master file","box":{"x":75,"y":479,"w":1,"h":1}},{"flow":"admin","id":"admin-4","title":"Alerts and recent runs","text":"Each import run with new / applied / held rows. Alerts (a held issue, a new Oracle value) are marked checked once handled.","tapLabel":null,"box":null},{"flow":"admin","id":"admin-5","title":"Oracle values","text":"Map each value Oracle uses (garment type, color, size, location) to GI's. New values are at the top; issues using an unmapped value wait.","tapLabel":"Pick the GI value","box":{"x":200,"y":254,"w":170,"h":54}},{"flow":"admin","id":"admin-6","title":"Data quality (admin view)","text":"Admins also see barcodes whose master rows disagree and scans waiting for the barcode master, each with a download.","tapLabel":"Check the lists","box":{"x":20,"y":614,"w":235,"h":45}},{"flow":"admin","id":"admin-7","title":"Clear test entries","text":"On the test site an admin can delete a test delivery completely (stock is recalculated). Real mistakes use Void instead.","tapLabel":"Delete test delivery (admin)","box":{"x":178,"y":451,"w":192,"h":44}},{"flow":"admin","id":"admin-8","title":"Confirm delete","text":"Asks before deleting. The same goes for Reset starting count in Settings › Full count.","tapLabel":"Cancel (keep it)","box":{"x":199,"y":778,"w":171,"h":48}},{"flow":"golive","id":"go-1","title":"1 · Sizes and colors (admin)","text":"Check the list matches the shelves. Add a missing size or color; removing one only hides it.","tapLabel":"Add a size","box":{"x":20,"y":399,"w":248,"h":44}},{"flow":"golive","id":"go-2","title":"2 · Load the issue data (admin)","text":"Upload the barcode master first, then the issue table. With Oracle connected this happens every few minutes by itself.","tapLabel":"Barcode master first","box":{"x":75,"y":479,"w":1,"h":1}},{"flow":"golive","id":"go-3","title":"3 · Map Oracle values (admin)","text":"Map every value marked New. Test areas → Ignore. Until mapped, issues using it wait and don't count.","tapLabel":"Map each New value","box":{"x":200,"y":254,"w":170,"h":54}},{"flow":"golive","id":"go-4","title":"4 · Starting count (floor staff)","text":"At a quiet moment, with no delivery half put away. Choose the location, count everything, switch Gowns / Hoods / Boots at the top. Empty boxes count as 0.","tapLabel":"Next garment: Hoods","box":{"x":112,"y":179,"w":92,"h":40}},{"flow":"golive","id":"go-5","title":"4 · Counting finished at","text":"Set the time counting finished, then Save starting count. From that moment, issues after that time reduce stock and deliveries add to it. Once per location.","tapLabel":"Save starting count","box":{"x":186,"y":721,"w":185,"h":48}},{"flow":"golive","id":"go-6","title":"5 · Minimums (cleanroom lead)","text":"Stock › Grid: for each garment and location, tap an item and set Alert below. Items without a minimum never appear under Reorder.","tapLabel":"Tap an item, set Alert below","box":{"x":68,"y":247,"w":73,"h":40}},{"flow":"golive","id":"go-7","title":"6 · Check it","text":"Stock › Summary should match the shelves; Import has no unchecked alerts; Data quality has no scans waiting. Keep the manual count for two weeks and compare.","tapLabel":null,"box":null}]/*end*/;
+
+const FLOWS = [
+  { id: 'golive', name: 'Go-live', who: 'Once per location · admin, then floor staff, then lead', role: 'all' },
+  { id: 'floor', name: 'Floor staff, every day', who: 'Deliveries, fixes, corrections, spot checks', role: 'floor' },
+  { id: 'lead', name: 'Cleanroom lead', who: 'What is low, minimums, trends, data quality', role: 'lead' },
+  { id: 'admin', name: 'Admin', who: 'Sign-in, imports, Oracle values, clean-up', role: 'admin' },
+];
+
+// Who does each step (go-live mixes roles) and which screen it is.
+const META = {
+  'floor-1': ['floor', 'Receive › New delivery'], 'floor-2': ['floor', 'Receive › New delivery'], 'floor-3': ['floor', 'Receive › New delivery'],
+  'floor-4': ['floor', 'Receive › New delivery'], 'floor-5': ['floor', 'Receive › New delivery'], 'floor-6': ['floor', 'Receive › History'],
+  'floor-7': ['floor', 'Receive › History'], 'floor-8': ['floor', 'Receive › History'], 'floor-9': ['floor', 'Settings › Correct stock'],
+  'floor-10': ['floor', 'Settings › Correct stock'], 'floor-11': ['floor', 'Settings › Correct stock'], 'floor-12': ['floor', 'Settings › Full count'],
+  'lead-1': ['lead', 'Stock › Summary'], 'lead-2': ['lead', 'Stock › Summary'], 'lead-3': ['lead', 'Stock › Grid'], 'lead-4': ['lead', 'Stock › Grid'],
+  'lead-5': ['lead', 'Trends › Over time'], 'lead-6': ['lead', 'Trends › Daily grid'], 'lead-7': ['lead', 'Settings › Data quality'],
+  'admin-1-a': ['admin', 'Settings › This device'], 'admin-1-b': ['admin', 'Settings › This device'], 'admin-2': ['admin', 'Settings › Import'],
+  'admin-3': ['admin', 'Settings › Import'], 'admin-4': ['admin', 'Settings › Import'], 'admin-5': ['admin', 'Settings › Oracle values'],
+  'admin-6': ['admin', 'Settings › Data quality'], 'admin-7': ['admin', 'Receive › History'], 'admin-8': ['admin', 'Receive › History'],
+  'go-1': ['admin', 'Settings › Sizes & colors'], 'go-2': ['admin', 'Settings › Import'], 'go-3': ['admin', 'Settings › Oracle values'],
+  'go-4': ['floor', 'Settings › Full count'], 'go-5': ['floor', 'Settings › Full count'], 'go-6': ['lead', 'Stock › Grid'], 'go-7': ['lead', 'Stock › Summary'],
+};
+const ROLE_NAME = { floor: 'Floor staff', lead: 'Lead', admin: 'Admin', all: 'Everyone' };
+
+const APP = [
+  { tab: 'Receive', note: 'floor staff open here', items: [['New delivery', 'floor lead admin'], ['History', 'floor lead admin']] },
+  { tab: 'Stock', note: 'lead, viewer open here', items: [['Summary', 'all'], ['Grid', 'all']] },
+  { tab: 'Trends', note: '', items: [['Over time', 'all'], ['Daily grid', 'all']] },
+  { tab: 'Settings', note: 'Section menu', items: [['Sizes & colors', 'floor lead admin'], ['Correct stock', 'floor lead admin'], ['Full count', 'floor lead admin'],
+    ['Data quality', 'lead admin'], ['Import', 'admin'], ['Oracle values', 'admin'], ['This device', 'all']] },
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } e.append(...kids.flat().filter((k) => k != null)); return e; };
+const roleTag = (r) => el('span', { class: `role r-${r}` }, ROLE_NAME[r]);
+const inFlow = (f) => STEPS.filter((s) => s.flow === f);
+let cur = 0;
+
+function build() {
+  for (const col of APP) {
+    $('appmap').append(el('div', { class: 'tabcol' },
+      el('h3', {}, col.tab, el('small', {}, col.note)),
+      col.items.map(([name, roles]) => {
+        const screen = `${col.tab} › ${name}`;
+        const first = STEPS.findIndex((s) => META[s.id][1] === screen);
+        return el('button', { class: 'chip', type: 'button', 'data-screen': screen, disabled: first < 0 ? '' : null, onclick: () => show(first) },
+          el('span', {}, name),
+          el('span', { class: 'roles' }, roles === 'all' ? el('i', { class: 'dot r-all', title: 'Everyone' }) : roles.split(' ').map((r) => el('i', { class: `dot r-${r}`, title: ROLE_NAME[r] }))));
+      })));
+  }
+  for (const f of FLOWS) {
+    const steps = inFlow(f.id);
+    const track = el('div', { class: 'track' });
+    steps.forEach((s, k) => {
+      const i = STEPS.indexOf(s);
+      if (k) track.append(el('div', { class: 'arrow', 'aria-hidden': 'true' }, '→'));
+      track.append(el('button', { class: 'node', type: 'button', 'data-i': i, onclick: () => show(i) },
+        el('img', { src: `screens/${s.id}.jpg`, alt: '', loading: 'lazy' }),
+        el('div', { class: 'n' }, el('span', {}, `${k + 1} / ${steps.length}`), f.id === 'golive' ? roleTag(META[s.id][0]) : null),
+        el('div', { class: 't' }, s.title)));
+    });
+    $('lanes').append(el('section', { class: 'lane', id: `lane-${f.id}` },
+      el('div', { class: 'lane-head' }, el('h2', {}, f.name), roleTag(f.role), el('span', { class: 'who' }, f.who),
+        el('button', { class: 'play', type: 'button', onclick: () => show(STEPS.indexOf(steps[0])) }, '▶ Play from start')),
+      track));
+  }
+}
+
+function show(i, push = true) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  const s = STEPS[cur];
+  const flow = FLOWS.find((f) => f.id === s.flow);
+  const steps = inFlow(s.flow);
+  const k = steps.indexOf(s);
+  $('shot').src = `screens/${s.id}.jpg`;
+  $('shot').alt = `${s.title}: ${META[s.id][1]}`;
+  const hot = $('hot');
+  if (s.box) {
+    const pad = 4;
+    Object.assign(hot.style, { display: 'block', left: `${((s.box.x - pad) / 390) * 100}%`, top: `${((s.box.y - pad) / 844) * 100}%`,
+      width: `${((s.box.w + pad * 2) / 390) * 100}%`, height: `${((s.box.h + pad * 2) / 844) * 100}%` });
+    hot.setAttribute('aria-label', `${s.tapLabel} (next step)`);
+  } else hot.style.display = 'none';
+  $('where').textContent = `${flow.name} · step ${k + 1} of ${steps.length} · ${META[s.id][1]}`;
+  $('role').replaceChildren(roleTag(META[s.id][0]));
+  $('title').textContent = s.title;
+  $('text').textContent = s.text;
+  $('tap').textContent = s.tapLabel ? `Tap: ${s.tapLabel}` : (k === steps.length - 1 ? 'End of this flow.' : 'Next: use Next →');
+  $('prev').disabled = k === 0;
+  $('next').textContent = k === steps.length - 1 ? 'Next flow →' : 'Next →';
+  $('next').disabled = cur === STEPS.length - 1;
+  document.querySelectorAll('.node').forEach((n) => n.classList.toggle('on', Number(n.dataset.i) === cur));
+  document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.screen === META[s.id][1]));
+  const node = document.querySelector(`.node[data-i="${cur}"]`);
+  if (node) { // scroll only the flow's row sideways, never the page
+    const t = node.parentElement;
+    if (node.offsetLeft < t.scrollLeft || node.offsetLeft + node.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollTo({ left: node.offsetLeft - 24, behavior: 'smooth' });
+  }
+  if (push) history.replaceState(null, '', `#${s.id}`);
+  const nx = STEPS[cur + 1];
+  if (nx) new Image().src = `screens/${nx.id}.jpg`;
+}
+
+build();
+$('hot').addEventListener('click', () => show(cur + 1));
+$('next').addEventListener('click', () => show(cur + 1));
+$('prev').addEventListener('click', () => show(cur - 1));
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowRight') show(cur + 1);
+  if (e.key === 'ArrowLeft') show(cur - 1);
+});
+const start = STEPS.findIndex((s) => `#${s.id}` === location.hash);
+show(start >= 0 ? start : STEPS.findIndex((s) => s.flow === 'golive'), false);
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 # Phone UX review and improvement plan
 
 Reviewed 2026-11-24 on an iPhone 13–sized screen (390 × 844), as floor staff and as admin, with the demo data.
-Screenshots: [docs/ux-review](./ux-review/). Requirements: [URD](./URD.md). Nothing here is built yet; the
+Screenshots: [docs/ux-review](./ux-review/). User flows as a clickable prototype (real screens, 2026-12-02):
+[design/flows](../design/flows/index.html), online at https://hltsai9.github.io/GI/flows/. Requirements: [URD](./URD.md). Nothing here is built yet; the
 decisions marked **(your call)** need an answer first.
 
 ## Who uses it on a phone, and when
