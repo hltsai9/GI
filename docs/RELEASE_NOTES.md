@@ -28,6 +28,16 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 - **Asked for:** the phone in the middle of the screen, with the rest as background. Picking a step, ▶ Play or an app-map section now opens the phone in the centre over a dimmed page. The step text and Back / Next sit beside it (under it on a phone), and the flow's name and a dot per step (dashed dots = tab or menu taps) on the other side. Close with ×, Esc or a click on the dimmed area. A link to a step (`/flows/#floor-0008`) still opens that step.
 - The page itself now uses the full width for the app map and the flows.
 
+### User flows page: a list of short flows, each with its purpose
+- **Asked for:** instead of one long flow per role, a list of flows that each say what they are for.
+- The page now lists **15 short flows**, grouped by who does them, each a card with a picture, what it is for, the number of steps and the screen it happens on:
+  - Going live: *Go live at a location* (once per location).
+  - Floor staff: *Receive a delivery*, *Fix a past delivery*, *Correct stock*.
+  - Cleanroom lead: *See what to reorder*, *Change one minimum*, *Set many minimums at once*, *Look at trends*, *Find unregistered barcodes*.
+  - Admin: *Sign in as admin*, *Load issue data from files*, *Map Oracle values*, *Change site options*, *Enter a full count*, *Delete a test delivery*.
+- A card plays only that flow in the phone in the middle; its name and purpose stay beside the phone. At the end, Next offers the next flow in the list, and × goes back to the list. Links: `/flows/#receive` (or `#receive/3` for step 3); older step links still work.
+- The screens are the same captures, cut into jobs on the page; no new screenshots were needed.
+
 ### The flow page ships with GI (`/flows/`)
 - **Asked:** how to put the flow page in our own environment. It is now part of the GI image: the Dockerfile copies `design/flows/index.html` and its screens into the web page, and GI serves it at **`https://<GI address>/flows/`** (an address without the closing slash is redirected). No pipeline change is needed; the next build and deploy brings it along. The capture script and the mockups stay out of the image.
 - It adds about 7 MB of screenshots to the image. The page loads its font from Google Fonts; where that is blocked, it falls back to Georgia and still works.

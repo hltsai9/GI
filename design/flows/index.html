@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; }
 header.top { grid-column: 1 / -1; border-bottom: 2px solid var(--color-text); padding-bottom: 16px; display: flex; gap: 24px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
 header.top p { margin: 0; max-width: 62ch; font-size: 15.5px; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--color-neutral-700); }
-.legend .navkey { width: 16px; height: 12px; border: 1px dashed var(--color-accent-700); background: var(--color-accent-100); display: inline-block; }
+.legend .navkey { width: 10px; height: 10px; border-radius: 50%; border: 1px dashed var(--color-text); display: inline-block; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
@@ -46,24 +46,20 @@ header.top p { margin: 0; max-width: 62ch; font-size: 15.5px; }
 .chip.on { border-color: var(--color-accent); background: var(--color-accent-100); }
 .chip .roles { display: flex; gap: 3px; }
 
-/* Lanes */
+/* Flow list: one card per task, grouped by who does it. */
 main { min-width: 0; }
-.lane { margin-bottom: 30px; }
-.lane-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--color-text); padding-top: 10px; margin-bottom: 12px; }
-.lane-head .who { font-size: 13.5px; color: var(--color-neutral-700); }
-.lane-head .play { margin-left: auto; background: none; border: 1px solid var(--color-accent); color: var(--color-accent-700); padding: 5px 12px; border-radius: 2px; cursor: pointer; font-size: 13.5px; }
-.lane-head .play:hover { background: var(--color-accent-100); }
-.track { position: relative; display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: thin; }
-.node { flex: none; width: 128px; background: #fff; border: 1px solid var(--color-divider); border-radius: 4px; padding: 6px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: transform .12s, box-shadow .12s; }
-.node:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.node.on { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
-.node img { width: 100%; aspect-ratio: 390 / 520; object-fit: cover; object-position: top; border-radius: 2px; background: var(--color-surface); display: block; }
-.node .n { font-size: 11.5px; color: var(--color-neutral-700); display: flex; justify-content: space-between; gap: 4px; }
-.node .t { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
-.node.nav { width: 92px; background: var(--color-accent-100); border-style: dashed; }
-.node.nav .t { font-size: 12px; font-weight: 400; color: var(--color-accent-700); }
-.node.nav img { aspect-ratio: 390 / 600; opacity: .85; }
-.arrow { flex: none; width: 26px; display: flex; align-items: center; justify-content: center; color: var(--color-neutral-500); font-size: 18px; }
+.group { margin-bottom: 30px; }
+.group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--color-text); padding-top: 10px; margin-bottom: 12px; }
+.group-head .who { font-size: 13.5px; color: var(--color-neutral-700); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; text-align: left; background: #fff; border: 1px solid var(--color-divider); border-radius: 4px; padding: 10px; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--color-accent); }
+.card.on { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.card img { width: 84px; aspect-ratio: 390 / 560; object-fit: cover; object-position: top; border-radius: 3px; background: var(--color-surface); display: block; border: 1px solid var(--color-divider); }
+.card .t { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.card .why { margin-top: 4px; font-size: 14.5px; line-height: 1.4; }
+.card .meta { margin-top: 8px; font-size: 12.5px; color: var(--color-neutral-700); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.card .play { color: var(--color-accent-700); font-weight: 600; }
 .role { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 2px; color: #fff; white-space: nowrap; }
 .r-floor { background: #0088b0; } .r-lead { background: #6a4aa0; } .r-admin { background: #d6006c; } .r-all { background: #605d5d; }
 
@@ -76,6 +72,7 @@ dialog.viewer::backdrop { background: color-mix(in srgb, #201e1d 74%, transparen
 .flowname { color: #fff; text-align: right; }
 .flowname .kicker { color: var(--color-accent-200); }
 .flowname h2 { font-size: 24px; margin-top: 4px; }
+.flowname p { margin: 6px 0 0; font-size: 14.5px; opacity: .9; max-width: 34ch; margin-left: auto; }
 .dots { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
 .dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1px solid #fff; background: transparent; cursor: pointer; }
 .dots button.navdot { border-style: dashed; width: 9px; height: 9px; margin: 1px; }
@@ -119,32 +116,32 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
     <div>
       <div class="kicker">GI · Garment Inventory · design review</div>
       <h1>User flows</h1>
-      <p>How each person moves through GI on a phone: going live, the floor staff's day, the cleanroom lead and the admin.
-        Every screen is a real screenshot of the app (390 px phone, demo data). Every tap is a step, including the bottom
-        tabs and the Settings section menu (the dashed steps). Pick a step (or ▶ Play) and the phone opens in the middle of the screen; then <b>tap the pink box</b> on the phone to go
-        on, or use ← →. Esc closes it.</p>
+      <p>One short flow per job: what it is for, who does it, and every tap on a phone. Pick a flow and the phone opens
+        in the middle of the screen; <b>tap the pink box</b> on the phone to go on, or use ← →. Esc closes it.
+        Every screen is a real screenshot of the app (390 px phone, demo data); dashed dots are taps on a tab, the
+        Settings section menu or a switch.</p>
     </div>
     <div class="legend">
       <span><i class="dot r-floor"></i>Floor staff</span>
       <span><i class="dot r-lead"></i>Cleanroom lead</span>
       <span><i class="dot r-admin"></i>Admin</span>
-      <span><i class="navkey"></i>Getting there (tab, menu, switch)</span>
+      <span><i class="navkey"></i>Dashed step: tap a tab, menu or switch</span>
     </div>
   </header>
 
   <main>
-    <section aria-label="App map">
-      <div class="kicker" style="margin-bottom:8px">App map · tabs and sections, who can use them</div>
+    <div id="flows"></div>
+    <section aria-label="App map" style="border-top:1px solid var(--color-text);padding-top:10px">
+      <div class="kicker" style="margin-bottom:8px">App map · tabs and sections, who can use them (tap one to see it in a flow)</div>
       <div class="appmap" id="appmap"></div>
     </section>
-    <div id="lanes"></div>
   </main>
 
   <dialog class="viewer" id="viewer" aria-label="Prototype">
    <button class="close" id="close" type="button" aria-label="Close">×</button>
    <div class="stage" id="stage">
     <div class="side left">
-      <div class="flowname"><div class="kicker" id="fkicker"></div><h2 id="fname"></h2></div>
+      <div class="flowname"><div class="kicker" id="fkicker"></div><h2 id="fname"></h2><p id="fwhy"></p></div>
       <div class="dots" id="dots"></div>
     </div>
     <div class="phone"><div class="screen" id="screen"><img id="shot" alt=""><button class="hot" id="hot" type="button"></button></div></div>
@@ -157,7 +154,7 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
       <div class="tap" id="tap"></div>
     </div>
     <div class="nav"><button id="prev" type="button">← Back</button><button id="next" class="primary" type="button">Next →</button></div>
-    <div class="hint">Keyboard: ← → · Esc or a click outside closes · Links to a step: copy the address</div>
+    <div class="hint">Keyboard: ← → · Esc or a click outside closes · Link to this flow: copy the address</div>
     </div>
    </div>
   </dialog>
@@ -169,11 +166,34 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
 <script>
 const STEPS = /*steps*/[{"flow":"floor","id":"floor-0001","title":"GI opens on Receive","text":"On a phone, floor staff start on Receive › New delivery, ready for the morning delivery. Choose the garment at the top…","tapLabel":"Gowns","screen":"Receive › New delivery","role":"floor","nav":false,"box":{"x":21,"y":173,"w":91,"h":40}},{"flow":"floor","id":"floor-0002","title":"…and the location","text":"P1 or P2. Both stay chosen while you type.","tapLabel":"P1","screen":"Receive › New delivery","role":"floor","nav":false,"box":{"x":306,"y":173,"w":31,"h":40}},{"flow":"floor","id":"floor-0003","title":"Type what came in","text":"Each box is one size and color, always in the same place. Tap a box and type how many came.","tapLabel":"MED · White","screen":"Receive › New delivery","role":"floor","nav":false,"box":{"x":76,"y":341,"w":39,"h":44}},{"flow":"floor","id":"floor-0004","title":"Enter moves to the next box","text":"Enter (or Next on the keyboard) jumps to the next box. To add another location, switch at the top: what was typed is kept, and stays on the phone until posted.","tapLabel":"P2","screen":"Receive › New delivery","role":"floor","nav":false,"box":{"x":337,"y":173,"w":32,"h":40}},{"flow":"floor","id":"floor-0005","title":"Check the total, then post","text":"The buttons under the grid (\"Gowns P1 · 70\") jump back to what was entered. The total is at the bottom, by the thumb.","tapLabel":"Post delivery","screen":"Receive › New delivery","role":"floor","nav":false,"box":{"x":230,"y":723,"w":140,"h":48}},{"flow":"floor","id":"floor-0006","title":"Posted","text":"Stock goes up straight away. To fix a delivery later, open History at the top.","tapLabel":"History","screen":"Receive › New delivery","role":"floor","nav":true,"box":{"x":195,"y":113,"w":175,"h":40}},{"flow":"floor","id":"floor-0007","title":"Open a delivery","text":"Recent deliveries, newest first. Tap one to open it.","tapLabel":"The latest delivery","screen":"Receive › History","role":"floor","nav":false,"box":{"x":20,"y":166,"w":350,"h":60}},{"flow":"floor","id":"floor-0008","title":"Type the right quantity","text":"Tap the wrong quantity and type what really came (the old number is selected, so typing replaces it). Enter moves to the next line. Void delivery takes the whole delivery out of stock again (it asks first).","tapLabel":"A quantity","screen":"Receive › History","role":"floor","nav":false,"box":{"x":252,"y":232,"w":64,"h":44}},{"flow":"floor","id":"floor-0009","title":"Check the changes, then save","text":"Every change is listed under the lines (\"10 → 12, +2\"), with what it does to stock. One Save correction saves them all; nothing is sent before.","tapLabel":"Save correction","screen":"Receive › History","role":"floor","nav":false,"box":{"x":20,"y":451,"w":143,"h":44}},{"flow":"floor","id":"floor-0010","title":"Go to Settings","text":"Tap Settings in the bar at the bottom of the screen.","tapLabel":"Settings (bottom bar)","screen":"Receive › History","role":"floor","nav":true,"box":{"x":289,"y":786,"w":94,"h":58}},{"flow":"floor","id":"floor-0011","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings","role":"floor","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"floor","id":"floor-0012","title":"Choose Correct stock","text":"Tap Correct stock in the menu.","tapLabel":"Correct stock","screen":"Settings","role":"floor","nav":true,"box":{"x":26,"y":224,"w":338,"h":44}},{"flow":"floor","id":"floor-0013","title":"Correct stock","text":"For when GI's number is wrong. Choose garment and location at the top; each box shows GI's number in grey. Type what is on the shelf only where it differs.","tapLabel":"MED · White","screen":"Settings › Correct stock","role":"floor","nav":false,"box":{"x":76,"y":438,"w":39,"h":44}},{"flow":"floor","id":"floor-0014","title":"Each change is listed","text":"The list under the grid shows each change (\"12 → 10, −2\"). Switch garment or location to add more, then pick one reason for all of them.","tapLabel":"Reason","screen":"Settings › Correct stock","role":"floor","nav":false,"box":{"x":20,"y":580,"w":350,"h":54}},{"flow":"floor","id":"floor-0015","title":"Choose the reason","text":"Spot check, Damaged, Found, Miscount at delivery, or Other (with a note).","tapLabel":"Spot check","screen":"Settings › Correct stock","role":"floor","nav":false,"box":{"x":26,"y":646,"w":338,"h":44}},{"flow":"floor","id":"floor-0016","title":"Save","text":"One save for every change in the list.","tapLabel":"Save 1 correction","screen":"Settings › Correct stock","role":"floor","nav":false,"box":{"x":20,"y":654,"w":350,"h":48}},{"flow":"floor","id":"floor-0017","title":"Confirm","text":"Saving always asks first. Every correction is logged. Correct stock never changes the Unregistered count.","tapLabel":"Save","screen":"Settings › Correct stock","role":"floor","nav":false,"box":{"x":20,"y":778,"w":171,"h":48}},{"flow":"floor","id":"floor-0018","title":"Saved","text":"The change shows under Recent corrections.","tapLabel":null,"screen":"Settings › Correct stock","role":"floor","nav":false,"box":null},{"flow":"lead","id":"lead-0001","title":"GI opens on Stock","text":"The lead starts on Stock › Summary: on hand per garment at P1 and P2, with today's ↑ in and ↓ out under each number.","tapLabel":null,"screen":"Stock › Summary","role":"lead","nav":false,"box":null},{"flow":"lead","id":"lead-0002","title":"Reorder","text":"Further down: the items below their minimum, most urgent first. This is what to order.","tapLabel":null,"screen":"Stock › Summary","role":"lead","nav":false,"box":null},{"flow":"lead","id":"lead-0003","title":"Open the grid","text":"Tap Grid at the top to see one garment and location by size and color.","tapLabel":"Grid","screen":"Stock › Summary","role":"lead","nav":true,"box":{"x":195,"y":113,"w":175,"h":40}},{"flow":"lead","id":"lead-0004","title":"Tap an item","text":"Pink ▼ = below minimum, grey ▽ = close to it. Sizes and colors never stocked here are hidden (Show all brings them back).","tapLabel":"A pink ▼ box","screen":"Stock › Grid","role":"lead","nav":false,"box":{"x":68,"y":305,"w":73,"h":40}},{"flow":"lead","id":"lead-0005","title":"Type the minimum","text":"The sheet shows the item. Type the new minimum (\"Alert below\"); nothing is saved yet.","tapLabel":"Alert below","screen":"Stock › Grid","role":"lead","nav":false,"box":{"x":223,"y":704,"w":72,"h":48}},{"flow":"lead","id":"lead-0006","title":"Save it","text":"One save. The item moves on or off Reorder.","tapLabel":"Save","screen":"Stock › Grid","role":"lead","nav":false,"box":{"x":301,"y":704,"w":69,"h":48}},{"flow":"lead","id":"lead-0007","title":"Many minimums at once","text":"To set many items, switch the grid to Minimums.","tapLabel":"Minimums","screen":"Stock › Grid","role":"lead","nav":true,"box":{"x":195,"y":167,"w":175,"h":36}},{"flow":"lead","id":"lead-0008","title":"Type the minimums","text":"Every box is now the minimum of that size and color. Type the new numbers; Enter moves to the next box. Clear a box to remove its minimum. You can switch garment or location too.","tapLabel":"The first box","screen":"Stock › Grid › Minimums","role":"lead","nav":false,"box":{"x":68,"y":305,"w":73,"h":44}},{"flow":"lead","id":"lead-0009","title":"Save them together","text":"Changed boxes are marked and listed under the grid. Nothing is sent until Save, which saves them all at once.","tapLabel":"Save 2 minimums","screen":"Stock › Grid › Minimums","role":"lead","nav":false,"box":{"x":200,"y":723,"w":170,"h":48}},{"flow":"lead","id":"lead-0010","title":"Saved","text":"Switch back to On hand to see the colors and the ▼ marks with the new minimums.","tapLabel":null,"screen":"Stock › Grid › Minimums","role":"lead","nav":false,"box":null},{"flow":"lead","id":"lead-0011","title":"Go to Trends","text":"Tap Trends in the bar at the bottom of the screen.","tapLabel":"Trends (bottom bar)","screen":"Stock › Grid › Minimums","role":"lead","nav":true,"box":{"x":195,"y":786,"w":94,"h":58}},{"flow":"lead","id":"lead-0012","title":"Trends","text":"Stock, deliveries and issues over 7, 14, 30 or 90 days. Touch and drag on a chart to read a day.","tapLabel":null,"screen":"Trends › Over time","role":"lead","nav":false,"box":null},{"flow":"lead","id":"lead-0013","title":"Open the daily grid","text":"For one day by size and color.","tapLabel":"Daily grid","screen":"Trends › Over time","role":"lead","nav":true,"box":{"x":253,"y":113,"w":116,"h":40}},{"flow":"lead","id":"lead-0014","title":"Daily grid","text":"What was delivered (+) and issued (−) per size and color, with totals. ‹ › changes the day.","tapLabel":"Previous day","screen":"Trends › Daily grid","role":"lead","nav":false,"box":{"x":20,"y":224,"w":44,"h":44}},{"flow":"lead","id":"lead-0015","title":"Go to Settings","text":"Tap Settings in the bar at the bottom of the screen.","tapLabel":"Settings (bottom bar)","screen":"Trends › Daily grid","role":"lead","nav":true,"box":{"x":289,"y":786,"w":94,"h":58}},{"flow":"lead","id":"lead-0016","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings","role":"lead","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"lead","id":"lead-0017","title":"Choose Data quality","text":"Tap Data quality in the menu.","tapLabel":"Data quality","screen":"Settings","role":"lead","nav":true,"box":{"x":26,"y":270,"w":338,"h":44}},{"flow":"lead","id":"lead-0018","title":"Data quality","text":"Garments issued with a barcode that isn't registered, per day, and the list of those barcodes. Download it for the vendor as Excel (all 16 digits kept).","tapLabel":"Download Excel","screen":"Settings › Data quality","role":"lead","nav":false,"box":{"x":263,"y":452,"w":107,"h":56}},{"flow":"admin","id":"admin-0001","title":"Go to Settings","text":"Tap Settings in the bar at the bottom of the screen.","tapLabel":"Settings (bottom bar)","screen":"Receive › New delivery","role":"admin","nav":true,"box":{"x":289,"y":786,"w":94,"h":58}},{"flow":"admin","id":"admin-0002","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"admin","id":"admin-0003","title":"Choose This device","text":"Tap This device in the menu.","tapLabel":"This device","screen":"Settings","role":"admin","nav":true,"box":{"x":26,"y":270,"w":338,"h":44}},{"flow":"admin","id":"admin-0004","title":"Open \"Signed in as\"","text":"Until company sign-in (SSO) is connected, each person picks their role here.","tapLabel":"Signed in as","screen":"Settings › This device","role":"admin","nav":false,"box":{"x":20,"y":385,"w":350,"h":54}},{"flow":"admin","id":"admin-0005","title":"Choose the admin","text":"Admin has a lock: it needs the passcode.","tapLabel":"Avery (admin)","screen":"Settings › This device","role":"admin","nav":false,"box":{"x":26,"y":543,"w":338,"h":44}},{"flow":"admin","id":"admin-0006","title":"Type the passcode, then Unlock","text":"The passcode is kept in a secret pipeline variable; ask the project owner. The phone stays signed in as admin until someone switches user.","tapLabel":"Unlock","screen":"Settings › This device","role":"admin","nav":false,"box":{"x":284,"y":488,"w":86,"h":44}},{"flow":"admin","id":"admin-0007","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › This device","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"admin","id":"admin-0008","title":"Choose Import","text":"Tap Import in the menu.","tapLabel":"Import","screen":"Settings › This device","role":"admin","nav":true,"box":{"x":26,"y":408,"w":338,"h":44}},{"flow":"admin","id":"admin-0009","title":"Upload the issue table","text":"Without an Oracle connection, upload the issue-table export (CSV) here. A progress bar shows the upload and the import.","tapLabel":"Choose file","screen":"Settings › Import","role":"admin","nav":false,"box":{"x":75,"y":413,"w":1,"h":1}},{"flow":"admin","id":"admin-0010","title":"Upload the barcode master","text":"The barcode master export goes here: checked first, then saved in the background. With Oracle, both are read by themselves.","tapLabel":"Choose file","screen":"Settings › Import","role":"admin","nav":false,"box":{"x":75,"y":479,"w":1,"h":1}},{"flow":"admin","id":"admin-0011","title":"Alerts and recent runs","text":"At the bottom: each import run (new / applied / held rows) and the alerts. Mark an alert checked once handled.","tapLabel":null,"screen":"Settings › Import","role":"admin","nav":false,"box":null},{"flow":"admin","id":"admin-0012","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Import","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"admin","id":"admin-0013","title":"Choose Oracle values","text":"Tap Oracle values in the menu.","tapLabel":"Oracle values","screen":"Settings › Import","role":"admin","nav":true,"box":{"x":26,"y":316,"w":338,"h":44}},{"flow":"admin","id":"admin-0014","title":"Map Oracle values","text":"Map each value Oracle uses (garment type, color, size, location) to GI's. New ones are at the top; issues using an unmapped value wait.","tapLabel":"GI value","screen":"Settings › Oracle values","role":"admin","nav":false,"box":{"x":200,"y":254,"w":170,"h":54}},{"flow":"admin","id":"admin-0015","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Oracle values","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"admin","id":"admin-0016","title":"Choose Options","text":"Tap Options in the menu.","tapLabel":"Options","screen":"Settings › Oracle values","role":"admin","nav":true,"box":{"x":26,"y":454,"w":338,"h":44}},{"flow":"admin","id":"admin-0017","title":"Site options","text":"Switches that apply to everyone. \"One line at a time\" in Receive is off by default, so New delivery shows only the size × color grid; turn it on to also offer line-by-line entry.","tapLabel":"On / Off","screen":"Settings › Options","role":"admin","nav":false,"box":{"x":195,"y":342,"w":175,"h":40}},{"flow":"admin","id":"admin-0018","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Options","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"admin","id":"admin-0019","title":"Choose Full count","text":"Tap Full count in the menu.","tapLabel":"Full count","screen":"Settings › Options","role":"admin","nav":true,"box":{"x":26,"y":270,"w":338,"h":44}},{"flow":"admin","id":"admin-0020","title":"Full count (admin only)","text":"After floor staff count every garment at a location, the admin enters it here. Boxes left empty keep their number. Saving sets the location's Unregistered count back to 0, which is why only an admin can.","tapLabel":"Save spot check","screen":"Settings › Full count","role":"admin","nav":false,"box":{"x":211,"y":657,"w":159,"h":48}},{"flow":"admin","id":"admin-0021","title":"Go to Receive","text":"Tap Receive in the bar at the bottom of the screen.","tapLabel":"Receive (bottom bar)","screen":"Settings › Full count","role":"admin","nav":true,"box":{"x":8,"y":786,"w":94,"h":58}},{"flow":"admin","id":"admin-0022","title":"Open History","text":"To clear a test delivery.","tapLabel":"History","screen":"Receive › New delivery","role":"admin","nav":true,"box":{"x":195,"y":113,"w":175,"h":40}},{"flow":"admin","id":"admin-0023","title":"Open the test delivery","text":"Tap the delivery to open it.","tapLabel":"A delivery","screen":"Receive › History","role":"admin","nav":false,"box":{"x":20,"y":166,"w":350,"h":60}},{"flow":"admin","id":"admin-0024","title":"Delete test delivery","text":"Test site only: removes the delivery completely and recalculates stock. A real wrong delivery is voided instead.","tapLabel":"Delete test delivery (admin)","screen":"Receive › History","role":"admin","nav":false,"box":{"x":178,"y":451,"w":192,"h":44}},{"flow":"admin","id":"admin-0025","title":"Confirm","text":"Asks first. (Here: Cancel, to keep the demo delivery.)","tapLabel":"Cancel","screen":"Receive › History","role":"admin","nav":false,"box":{"x":199,"y":778,"w":171,"h":48}},{"flow":"golive","id":"golive-0101","title":"Start signed in as admin","text":"Steps 1–4 are for the admin (floor staff count the shelves for step 4). Sign in as admin in Settings › This device first; the Admin flow shows it tap by tap.","tapLabel":"Signed in as: Admin","screen":"Settings › This device","role":"admin","nav":false,"box":{"x":20,"y":385,"w":350,"h":54}},{"flow":"golive","id":"golive-0102","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › This device","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"golive","id":"golive-0103","title":"Choose Sizes & colors","text":"Tap Sizes & colors in the menu.","tapLabel":"Sizes & colors","screen":"Settings › This device","role":"admin","nav":true,"box":{"x":26,"y":178,"w":338,"h":44}},{"flow":"golive","id":"golive-0104","title":"1 · Check sizes and colors","text":"The lists should match what is on the shelves. Add a missing size or color; removing one only hides it.","tapLabel":"New size","screen":"Settings › Sizes & colors","role":"admin","nav":false,"box":{"x":20,"y":399,"w":248,"h":44}},{"flow":"golive","id":"golive-0105","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Sizes & colors","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"golive","id":"golive-0106","title":"Choose Import","text":"Tap Import in the menu.","tapLabel":"Import","screen":"Settings › Sizes & colors","role":"admin","nav":true,"box":{"x":26,"y":408,"w":338,"h":44}},{"flow":"golive","id":"golive-0107","title":"2 · Load the issue data","text":"Upload the barcode master first, then the issue table. With Oracle connected this happens every few minutes by itself.","tapLabel":"Choose file","screen":"Settings › Import","role":"admin","nav":false,"box":{"x":75,"y":479,"w":1,"h":1}},{"flow":"golive","id":"golive-0108","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Import","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"golive","id":"golive-0109","title":"Choose Oracle values","text":"Tap Oracle values in the menu.","tapLabel":"Oracle values","screen":"Settings › Import","role":"admin","nav":true,"box":{"x":26,"y":316,"w":338,"h":44}},{"flow":"golive","id":"golive-0110","title":"3 · Map the Oracle values","text":"Map every value marked New. Test areas → Ignore. Until mapped, issues using it wait and don't count.","tapLabel":"GI value","screen":"Settings › Oracle values","role":"admin","nav":false,"box":{"x":200,"y":254,"w":170,"h":54}},{"flow":"golive","id":"golive-0111","title":"Open the Section menu","text":"Settings has several sections. The menu at the top shows the one you are in; tap it to see the others (each person sees only the sections they can use).","tapLabel":"Section menu","screen":"Settings › Oracle values","role":"admin","nav":true,"box":{"x":20,"y":112,"w":350,"h":54}},{"flow":"golive","id":"golive-0112","title":"Choose Full count","text":"Tap Full count in the menu.","tapLabel":"Full count","screen":"Settings › Oracle values","role":"admin","nav":true,"box":{"x":26,"y":270,"w":338,"h":44}},{"flow":"golive","id":"golive-0201","title":"4 · Starting count: choose the location","text":"Floor staff count everything on the shelves at a quiet moment, with no delivery half put away; the admin enters it. Choose the location first.","tapLabel":"P2","screen":"Settings › Full count","role":"admin","nav":true,"box":{"x":337,"y":179,"w":32,"h":40}},{"flow":"golive","id":"golive-0202","title":"4 · Enter each garment","text":"Type the counts for Gowns, then switch to Hoods and Boots at the top. Empty boxes count as 0.","tapLabel":"Hoods","screen":"Settings › Full count","role":"admin","nav":false,"box":{"x":112,"y":179,"w":92,"h":40}},{"flow":"golive","id":"golive-0203","title":"4 · When counting finished","text":"Set the time counting finished (Phoenix time). Issues scanned after it reduce stock; deliveries add to it.","tapLabel":"Counting finished at","screen":"Settings › Full count","role":"admin","nav":false,"box":{"x":20,"y":370,"w":280,"h":44}},{"flow":"golive","id":"golive-0204","title":"4 · Save the starting count","text":"Saves and asks to confirm. Done once per location; later mistakes are fixed with Correct stock.","tapLabel":"Save starting count","screen":"Settings › Full count","role":"admin","nav":false,"box":{"x":186,"y":721,"w":185,"h":48}},{"flow":"golive","id":"golive-0205","title":"Go to Stock","text":"Tap Stock in the bar at the bottom of the screen.","tapLabel":"Stock (bottom bar)","screen":"Settings › Full count","role":"lead","nav":true,"box":{"x":102,"y":786,"w":94,"h":58}},{"flow":"golive","id":"golive-0302","title":"Open the grid","text":"Minimums are set in Stock › Grid.","tapLabel":"Grid","screen":"Stock › Summary","role":"lead","nav":true,"box":{"x":195,"y":113,"w":175,"h":40}},{"flow":"golive","id":"golive-0303","title":"5 · Set the minimums","text":"Switch the grid to Minimums: every box is the minimum of that size and color.","tapLabel":"Minimums","screen":"Stock › Grid","role":"lead","nav":true,"box":{"x":195,"y":167,"w":175,"h":36}},{"flow":"golive","id":"golive-0304","title":"5 · Type them, then save","text":"Type a minimum in each box (Enter moves on), for each garment and location, then save them all at once. Items without a minimum never appear under Reorder.","tapLabel":"The first box","screen":"Stock › Grid › Minimums","role":"lead","nav":false,"box":{"x":68,"y":305,"w":73,"h":44}},{"flow":"golive","id":"golive-0305","title":"Back to on hand","text":"When the minimums are saved, switch back.","tapLabel":"On hand","screen":"Stock › Grid › Minimums","role":"lead","nav":true,"box":{"x":21,"y":167,"w":174,"h":36}},{"flow":"golive","id":"golive-0306","title":"Open the summary","text":"","tapLabel":"Summary","screen":"Stock › Grid","role":"lead","nav":true,"box":{"x":21,"y":113,"w":174,"h":40}},{"flow":"golive","id":"golive-0307","title":"6 · Check it","text":"Stock › Summary should match the shelves. Also: no unchecked alerts in Settings › Import, no scans waiting in Settings › Data quality. Keep the manual count for two weeks and compare.","tapLabel":null,"screen":"Stock › Summary","role":"lead","nav":false,"box":null}]/*end*/;
 
+// Each flow is one job with a purpose. `steps` are step ids from STEPS (captured in long runs by capture.js and cut
+// into jobs here); `first` replaces the first step's title and text where the job starts in the middle of a run.
+const r = (from, to) => { const a = STEPS.findIndex((s) => s.id === from), b = STEPS.findIndex((s) => s.id === to); return STEPS.slice(a, b + 1).map((s) => s.id); };
+const GROUPS = [
+  { role: 'all', name: 'Going live', who: 'Once per location, before GI is used' },
+  { role: 'floor', name: 'Floor staff', who: 'On a phone in the gowning room' },
+  { role: 'lead', name: 'Cleanroom lead', who: 'Keeping stock right and ordering in time' },
+  { role: 'admin', name: 'Admin', who: 'Set-up, imports and clean-up' },
+];
 const FLOWS = [
-  { id: 'golive', name: 'Go-live', who: 'Once per location · admin (floor staff count the shelves), then the lead', role: 'all' },
-  { id: 'floor', name: 'Floor staff', who: 'Every day: deliveries and fixes · when needed: stock corrections', role: 'floor' },
-  { id: 'lead', name: 'Cleanroom lead', who: 'What is low, minimums, trends, data quality', role: 'lead' },
-  { id: 'admin', name: 'Admin', who: 'Sign-in, imports, Oracle values, full count, clean-up', role: 'admin' },
+  { id: 'go-live', group: 'all', title: 'Go live at a location', why: 'From an empty GI to stock that matches the shelves: sizes and colors, issue data, Oracle values, the starting count, minimums, then a check.',
+    steps: STEPS.filter((s) => s.flow === 'golive').map((s) => s.id), cover: 'golive-0202' },
+  { id: 'receive', group: 'floor', title: 'Receive a delivery', why: 'Every morning: type what came off the truck, by size and color, and post it so stock goes up.', steps: r('floor-0001', 'floor-0006'), cover: 'floor-0003' },
+  { id: 'fix-delivery', group: 'floor', title: 'Fix a past delivery', why: 'A delivery was typed wrong: change its quantities, or void it.', steps: r('floor-0006', 'floor-0009'), cover: 'floor-0009',
+    first: { title: 'Open History', text: 'In Receive, tap History at the top.' } },
+  { id: 'correct-stock', group: 'floor', title: 'Correct stock', why: 'The shelf does not match GI (damaged, found, miscounted): set the right numbers, with a reason.', steps: r('floor-0010', 'floor-0018'), cover: 'floor-0014' },
+  { id: 'reorder', group: 'lead', title: 'See what to reorder', why: 'The morning check: on hand per garment and location, and the items below their minimum.', steps: r('lead-0001', 'lead-0002'), cover: 'lead-0002' },
+  { id: 'one-minimum', group: 'lead', title: 'Change one minimum', why: 'One item alerts too early or too late: open it in the grid and type a new minimum.', steps: r('lead-0003', 'lead-0006'), cover: 'lead-0005' },
+  { id: 'many-minimums', group: 'lead', title: 'Set many minimums at once', why: 'Set or review the minimums of a whole garment and location in one go, saved together.',
+    steps: ['lead-0003', ...r('lead-0007', 'lead-0010')], cover: 'lead-0009' },
+  { id: 'trends', group: 'lead', title: 'Look at trends', why: 'How stock, deliveries and issues moved over days, and one day by size and color.', steps: r('lead-0011', 'lead-0014'), cover: 'lead-0014' },
+  { id: 'data-quality', group: 'lead', title: 'Find unregistered barcodes', why: 'Garments issued with a barcode GI does not know: see them and download the list for the vendor.', steps: r('lead-0015', 'lead-0018'), cover: 'lead-0018' },
+  { id: 'sign-in-admin', group: 'admin', title: 'Sign in as admin', why: 'The admin sections are locked; unlock them on this phone with the passcode.', steps: r('admin-0001', 'admin-0006'), cover: 'admin-0006' },
+  { id: 'import', group: 'admin', title: 'Load issue data from files', why: 'Without the Oracle connection: upload the issue table and the barcode master, then check alerts.', steps: r('admin-0007', 'admin-0011'), cover: 'admin-0009' },
+  { id: 'oracle-values', group: 'admin', title: 'Map Oracle values', why: 'Oracle uses a new garment, color, size or location name: tell GI what it means.', steps: r('admin-0012', 'admin-0014'), cover: 'admin-0014' },
+  { id: 'options', group: 'admin', title: 'Change site options', why: 'Switches for everyone, such as "One line at a time" in Receive (off by default).', steps: r('admin-0015', 'admin-0017'), cover: 'admin-0017' },
+  { id: 'full-count', group: 'admin', title: 'Enter a full count', why: 'After the shelves are counted: set every number and reset the Unregistered count.', steps: r('admin-0018', 'admin-0020'), cover: 'admin-0020' },
+  { id: 'delete-test', group: 'admin', title: 'Delete a test delivery', why: 'Test site only: remove a delivery made while trying GI out.', steps: r('admin-0021', 'admin-0025'), cover: 'admin-0024' },
 ];
 
 const ROLE_NAME = { floor: 'Floor staff', lead: 'Lead', admin: 'Admin', all: 'Everyone' };
@@ -189,11 +209,10 @@ const APP = [
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } e.append(...kids.flat().filter((k) => k != null)); return e; };
 const roleTag = (r) => el('span', { class: `role r-${r}` }, ROLE_NAME[r]);
-const inFlow = (f) => STEPS.filter((s) => s.flow === f);
-// Steps in the order the flows are shown on the page, so Next runs on from one flow into the next.
-const ORDER = FLOWS.flatMap((f) => inFlow(f.id).map((s) => STEPS.indexOf(s)));
-let cur = ORDER[0];
-const go = (d) => { const p = ORDER.indexOf(cur) + d; if (p >= 0 && p < ORDER.length) show(ORDER[p]); };
+const byId = Object.fromEntries(STEPS.map((s) => [s.id, s]));
+// Flows in the order the list shows them, so Next at the end of one flow can offer the next.
+const ORDER = GROUPS.flatMap((g) => FLOWS.filter((f) => f.group === g.role));
+let flow = null, k = 0;
 
 function build() {
   for (const col of APP) {
@@ -201,41 +220,41 @@ function build() {
       el('h3', {}, col.tab, el('small', {}, col.note)),
       col.items.map(([name, roles]) => {
         const screen = `${col.tab} › ${name}`;
-        const first = STEPS.findIndex((s) => s.screen === screen && !s.nav);
-        return el('button', { class: 'chip', type: 'button', 'data-screen': screen, disabled: first < 0 ? '' : null, onclick: () => show(first) },
+        // The first flow that does something on this screen, opened at that step.
+        const f = ORDER.find((x) => x.steps.some((id) => byId[id].screen === screen && !byId[id].nav));
+        const at = f ? f.steps.findIndex((id) => byId[id].screen === screen && !byId[id].nav) : -1;
+        return el('button', { class: 'chip', type: 'button', 'data-screen': screen, disabled: f ? null : '', onclick: () => open(f, at) },
           el('span', {}, name),
           el('span', { class: 'roles' }, roles === 'all' ? el('i', { class: 'dot r-all', title: 'Everyone' }) : roles.split(' ').map((r) => el('i', { class: `dot r-${r}`, title: ROLE_NAME[r] }))));
       })));
   }
-  for (const f of FLOWS) {
-    const steps = inFlow(f.id);
-    const track = el('div', { class: 'track' });
-    steps.forEach((s, k) => {
-      const i = STEPS.indexOf(s);
-      if (k) track.append(el('div', { class: 'arrow', 'aria-hidden': 'true' }, '→'));
-      track.append(el('button', { class: `node${s.nav ? ' nav' : ''}`, type: 'button', 'data-i': i, onclick: () => show(i), title: s.title },
-        el('img', { src: `screens/${s.id}.jpg`, alt: '', loading: 'lazy' }),
-        el('div', { class: 'n' }, el('span', {}, `${k + 1}`), !s.nav && f.id === 'golive' ? roleTag(s.role) : null),
-        el('div', { class: 't' }, s.nav ? `Tap ${s.tapLabel}` : s.title)));
-    });
-    $('lanes').append(el('section', { class: 'lane', id: `lane-${f.id}` },
-      el('div', { class: 'lane-head' }, el('h2', {}, f.name), roleTag(f.role), el('span', { class: 'who' }, f.who),
-        el('button', { class: 'play', type: 'button', onclick: () => show(STEPS.indexOf(steps[0])) }, '▶ Play from start')),
-      track));
+  for (const g of GROUPS) {
+    const flows = FLOWS.filter((f) => f.group === g.role);
+    $('flows').append(el('section', { class: 'group', 'aria-label': g.name },
+      el('div', { class: 'group-head' }, el('h2', {}, g.name), roleTag(g.role), el('span', { class: 'who' }, g.who)),
+      el('div', { class: 'cards' }, flows.map((f) => el('button', { class: 'card', type: 'button', 'data-flow': f.id, onclick: () => open(f, 0) },
+        el('img', { src: `screens/${f.cover}.jpg`, alt: '', loading: 'lazy' }),
+        el('div', {},
+          el('div', { class: 't' }, f.title),
+          el('div', { class: 'why' }, f.why),
+          el('div', { class: 'meta' }, el('span', {}, `${f.steps.length} steps · ${byId[f.steps.find((id) => !byId[id].nav)].screen}`), el('span', { class: 'play' }, '▶ Play'))))))));
   }
 }
 
-function show(i, push = true) {
-  if (i < 0 || i >= STEPS.length) return;
-  cur = i;
+function open(f, at) {
+  if (!f) return;
+  flow = f; k = Math.max(0, Math.min(f.steps.length - 1, at));
   const dlg = $('viewer');
   if (!dlg.open) { dlg.showModal(); document.body.style.overflow = 'hidden'; }
-  const s = STEPS[cur];
-  const flow = FLOWS.find((f) => f.id === s.flow);
-  const steps = inFlow(s.flow);
-  const k = steps.indexOf(s);
+  render();
+}
+
+function render() {
+  const s = byId[flow.steps[k]];
+  const n = flow.steps.length, last = k === n - 1;
+  const txt = k === 0 && flow.first ? flow.first : s;
   $('shot').src = `screens/${s.id}.jpg`;
-  $('shot').alt = `${s.title}: ${s.screen}`;
+  $('shot').alt = `${txt.title}: ${s.screen}`;
   const hot = $('hot');
   if (s.box) {
     const pad = 4;
@@ -243,32 +262,34 @@ function show(i, push = true) {
       width: `${((s.box.w + pad * 2) / 390) * 100}%`, height: `${((s.box.h + pad * 2) / 844) * 100}%` });
     hot.setAttribute('aria-label', `${s.tapLabel} (next step)`);
   } else hot.style.display = 'none';
-  $('where').textContent = `${flow.name} · step ${k + 1} of ${steps.length}`;
+  const nextFlow = ORDER[ORDER.indexOf(flow) + 1];
+  $('where').textContent = `Step ${k + 1} of ${n}`;
   $('path').textContent = s.screen || 'Settings';
   $('role').replaceChildren(roleTag(s.role));
-  $('title').textContent = s.title;
-  $('text').textContent = s.text;
-  $('tap').textContent = s.tapLabel ? `Tap: ${s.tapLabel}` : (k === steps.length - 1 ? 'End of this flow.' : 'Next: use Next →');
-  const pos = ORDER.indexOf(cur), last = pos === ORDER.length - 1;
-  const nextFlow = !last && STEPS[ORDER[pos + 1]].flow !== s.flow ? FLOWS.find((f) => f.id === STEPS[ORDER[pos + 1]].flow) : null;
-  if (!s.tapLabel && k === steps.length - 1) $('tap').textContent = last ? 'End of the last flow.' : `End of this flow. Next: ${nextFlow.name}.`;
-  $('prev').disabled = pos === 0;
-  $('next').textContent = nextFlow ? `${nextFlow.name} →` : 'Next →';
-  $('next').disabled = last;
-  $('fkicker').textContent = `Flow ${FLOWS.indexOf(flow) + 1} of ${FLOWS.length}`;
-  $('fname').textContent = flow.name;
-  $('dots').replaceChildren(...steps.map((x, j) => el('button', { type: 'button', class: `${x.nav ? 'navdot' : ''}${j === k ? ' on' : ''}`, title: `${j + 1}. ${x.title}`,
-    'aria-label': `Step ${j + 1}: ${x.title}`, onclick: () => show(STEPS.indexOf(x)) })));
-  document.querySelectorAll('.node').forEach((n) => n.classList.toggle('on', Number(n.dataset.i) === cur));
+  $('title').textContent = txt.title;
+  $('text').textContent = txt.text;
+  $('tap').textContent = s.tapLabel ? `Tap: ${s.tapLabel}${last ? ' (the last step)' : ''}` : (last ? 'Done: this is the end of the flow.' : 'Next: use Next →');
+  $('prev').disabled = k === 0;
+  $('next').textContent = last ? (nextFlow ? `Next flow: ${nextFlow.title} →` : 'Back to the list') : 'Next →';
+  $('fkicker').textContent = GROUPS.find((g) => g.role === flow.group).name;
+  $('fname').textContent = flow.title;
+  $('fwhy').textContent = flow.why;
+  $('dots').replaceChildren(...flow.steps.map((id, j) => el('button', { type: 'button', class: `${byId[id].nav ? 'navdot' : ''}${j === k ? ' on' : ''}`,
+    title: `${j + 1}. ${j === 0 && flow.first ? flow.first.title : byId[id].title}`, 'aria-label': `Step ${j + 1}`, onclick: () => { k = j; render(); } })));
+  document.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.dataset.flow === flow.id));
   document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.screen === s.screen));
-  const node = document.querySelector(`.node[data-i="${cur}"]`);
-  if (node) { // scroll only the flow's row sideways, never the page
-    const t = node.parentElement;
-    if (node.offsetLeft < t.scrollLeft || node.offsetLeft + node.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollTo({ left: node.offsetLeft - 24, behavior: 'smooth' });
-  }
-  if (push) history.replaceState(null, '', `#${s.id}`);
-  const nx = STEPS[ORDER[pos + 1]];
-  if (nx) new Image().src = `screens/${nx.id}.jpg`;
+  history.replaceState(null, '', `#${flow.id}${k ? `/${k + 1}` : ''}`);
+  const nx = flow.steps[k + 1];
+  if (nx) new Image().src = `screens/${nx}.jpg`;
+}
+
+function go(d) {
+  if (!flow) return;
+  const j = k + d;
+  if (j < 0) return;
+  if (j < flow.steps.length) { k = j; render(); return; }
+  const nextFlow = ORDER[ORDER.indexOf(flow) + 1];
+  if (nextFlow) open(nextFlow, 0); else $('viewer').close();
 }
 
 build();
@@ -282,16 +303,20 @@ $('stage').addEventListener('click', (e) => { if (e.target === e.currentTarget |
 $('viewer').addEventListener('close', () => {
   document.body.style.overflow = '';
   history.replaceState(null, '', location.pathname + location.search);
-  document.querySelector(`.node[data-i="${cur}"]`)?.focus({ preventScroll: true });
+  document.querySelector(`.card[data-flow="${flow?.id}"]`)?.focus({ preventScroll: true });
 });
 document.addEventListener('keydown', (e) => {
   if (!$('viewer').open || e.target.closest('input, textarea')) return;
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
 });
-// A link to a step (#floor-0003) opens the viewer on it; otherwise the page opens on the flows.
-const start = STEPS.findIndex((s) => `#${s.id}` === location.hash);
-if (start >= 0) show(start, false);
+// Links: #receive or #receive/3 open that flow (at that step); an old step link (#floor-0008) opens a flow with that step.
+{
+  const [id, step] = location.hash.slice(1).split('/');
+  const f = FLOWS.find((x) => x.id === id);
+  if (f) open(f, (Number(step) || 1) - 1);
+  else if (byId[id]) { const g = ORDER.find((x) => x.steps.includes(id)); open(g, g.steps.indexOf(id)); }
+}
 </script>
 </body>
 </html>
