@@ -66,8 +66,7 @@ can go live on different days.
 
 ### Enter this morning's delivery — Receive
 1. Open **Receive › New delivery**.
-2. Choose **Size × color grid** (recommended) or **One line at a time**.
-3. **Grid:** pick the garment (Gowns / Hoods / Boots) and the location (P1 / P2) at the top. Type how many came in
+2. **Grid:** pick the garment (Gowns / Hoods / Boots) and the location (P1 / P2) at the top. Type how many came in
    each box. **Enter** (or **Next** on the keyboard) moves to the next box.
    - Every size and color is always in the same place. The garment, location and color names stay at the top
      while you scroll.
@@ -75,15 +74,16 @@ can go live on different days.
    - Switch to another garment or location at the top; what you typed is kept. The buttons under the grid
      (e.g. "Gowns P1 · 120") jump back to what you entered.
    - Clear a box to remove that line.
-4. **One line at a time:** choose garment, color, size and location, type the quantity, tap **Add line**. The phone
-   remembers your last choices.
-5. Check the total at the bottom and tap **Post delivery**. Stock goes up straight away.
+3. **One line at a time** (only if an admin turned it on in *Settings › Options*; off by default): choose garment,
+   color, size and location, type the quantity, tap **Add line**. The phone remembers your last choices.
+4. Check the total at the bottom and tap **Post delivery**. Stock goes up straight away.
 
 What you type is kept on the phone until you post, even if the page reloads or the connection drops.
 
 ### Fix a delivery — Receive › History
-Open the delivery, change a line with **− / +** and tap **Save correction**. Stock changes by the difference and a
-note of the change is kept. **Void delivery** takes all of it out of stock again (you are asked to confirm).
+Open the delivery, tap a wrong quantity and type the right number (**Enter** moves to the next line). Every change is
+listed under the lines ("10 → 12, +2") with what it does to stock; tap **Save correction** once to save them all.
+Stock changes by the difference and a note of the change is kept. **Void delivery** takes all of it out of stock again (you are asked to confirm).
 
 ### Fix one or more items — Settings › Correct stock
 For when GI's number is wrong for some items (floor staff, lead and admin). It never changes the *Unregistered* count. Choose the garment and location at the top: the grid shows every
@@ -116,6 +116,8 @@ Garments issued with an unregistered barcode, per day, and the list of those bar
 
 - **Settings › Import:** upload exports of the Oracle **issue table** and of the **barcode master** (CSV files),
   see the last imports, and check the **alerts** (mark them checked once handled).
+- **Settings › Options:** switches for everyone. **"One line at a time" in Receive** is off by default (New delivery
+  shows only the size × color grid); turn it on to also offer line-by-line entry.
 - **Settings › Oracle values:** map each value Oracle uses (garment type, color, size, location) to GI's. New values
   appear at the top; issues with an unmapped value wait until it is mapped.
 - **Clearing test entries (test site):** in **Receive › History**, open a delivery and tap **Delete test delivery

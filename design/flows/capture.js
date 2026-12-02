@@ -135,10 +135,10 @@ async function signInAsAdmin(f, record) {
     const first = p.locator('.p-body button[aria-expanded]').first();
     await f.step('Open a delivery', 'Recent deliveries, newest first. Tap one to open it.', first, 'The latest delivery');
     await first.click(); await wait(p, 900);
-    const plus = p.locator('button[aria-label="increase quantity"]').first();
-    await f.step('Fix a line with − / +', 'Change the wrong line. Void delivery takes the whole delivery out of stock again (it asks first).', plus, '+ on a line');
-    await plus.click(); await wait(p, 400);
-    await f.step('Save the correction', 'The changed line is marked. Stock changes by the difference and a note of the change is kept.', btn(p, 'Save correction'), 'Save correction');
+    const q = p.locator('input.fix-qty');
+    await f.step('Type the right quantity', 'Tap the wrong quantity and type what really came (the old number is selected, so typing replaces it). Enter moves to the next line. Void delivery takes the whole delivery out of stock again (it asks first).', q.first(), 'A quantity');
+    await q.first().fill(String(Number(await q.first().inputValue()) + 2)); await q.first().press('Tab'); await wait(p, 400);
+    await f.step('Check the changes, then save', 'Every change is listed under the lines ("10 → 12, +2"), with what it does to stock. One Save correction saves them all; nothing is sent before.', btn(p, 'Save correction'), 'Save correction');
     await btn(p, 'Save correction').click(); await wait(p, 1200);
 
     await f.tab('Settings', 'Settings');
@@ -212,6 +212,8 @@ async function signInAsAdmin(f, record) {
     await f.step('Alerts and recent runs', 'At the bottom: each import run (new / applied / held rows) and the alerts. Mark an alert checked once handled.', null, null);
     await f.section('Oracle values');
     await f.step('Map Oracle values', 'Map each value Oracle uses (garment type, color, size, location) to GI\'s. New ones are at the top; issues using an unmapped value wait.', p.locator('.p-body .dd-btn', { hasText: 'GI value' }).first(), 'GI value');
+    await f.section('Options');
+    await f.step('Site options', 'Switches that apply to everyone. "One line at a time" in Receive is off by default, so New delivery shows only the size × color grid; turn it on to also offer line-by-line entry.', p.locator('.seg[aria-label="One line at a time"] .seg-opt', { hasText: 'On' }), 'On / Off');
     await f.section('Full count');
     await f.step('Full count (admin only)', 'After floor staff count every garment at a location, the admin enters it here. Boxes left empty keep their number. Saving sets the location\'s Unregistered count back to 0, which is why only an admin can.', btn(p, 'Save spot check'), 'Save spot check');
     await f.tab('Receive', 'Receive › New delivery');

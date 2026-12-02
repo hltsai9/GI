@@ -169,6 +169,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
     def me(u: User = user):
         return {"id": u.id, "name": u.name, "role": u.role}
 
+    @app.put("/api/options")
+    def put_options(body: settings.OptionsInput, u: User = admin):
+        """Site-wide options (Settings › Options): admin only."""
+        return settings.set_options(body, u.id)
+
     @app.get("/api/meta", dependencies=[user])
     def get_meta():
         with connect() as c:

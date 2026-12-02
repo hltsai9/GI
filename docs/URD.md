@@ -118,14 +118,15 @@ Priority: **M** = must (v1), **S** = should, **C** = could.
 | RCV-06 | Posting to a combination with no minimum creates the stock item with a default minimum (mockup: 2; **[OPEN]** confirm). | M |
 | RCV-07 | The draft survives a page reload or dropped connection until posted. | S |
 | RCV-08 | The delivery time defaults to now and can be back-dated (same day or previous day) when entry is late. | S |
+| RCV-09 | Entry is the size × color grid. "One line at a time" (RCV-03) is offered only when an admin turns it on in Settings › Options (site-wide, off by default; decided 2026-12-02). | M |
 
 ### 6.2 Receive — delivery history and correction
 
 | ID | Requirement | Pri |
 |---|---|---|
 | HIS-01 | List past deliveries newest first: when, "N items · N lines · locations", and an "Edited" badge + note if corrected. | M |
-| HIS-02 | Opening a delivery shows its lines with −/+ (step 1). Changed lines show "was N" highlighted. | M |
-| HIS-03 | Live summary: "Tap − / + to fix a quantity." / "+N items will be added to stock" / "−N items will be taken out of stock" / "Quantities moved, total unchanged." | M |
+| HIS-02 | Opening a delivery shows its lines, each quantity a number field to type the right number into (changed 2026-12-02, was −/+). Changed lines show "was N" highlighted. | M |
+| HIS-03 | Live summary: the list of changed lines ("from → to, ±N") and "Tap a quantity and type the right number." / "+N items will be added to stock" / "−N items will be taken out of stock" / "Quantities moved, total unchanged." | M |
 | HIS-04 | **Save correction** applies only the *difference* to on hand and stamps the delivery "Corrected <date time> · ±N items". | M |
 | HIS-05 | **Void delivery** sets all lines to 0 and saves like a correction, stamping "Voided <date time>". | M |
 | HIS-06 | Original quantities are kept in the audit trail. | M |
@@ -323,6 +324,8 @@ All open questions are tracked as a checklist in [`TODO.md`](./TODO.md).
 
 ### Decided
 
+- **Typed numbers instead of −/+, and smaller grid text** (decided 2026-12-02): quantities in Receive › History and minimums are typed and saved once. The number boxes in the input grids use the same size as Stock › Grid (15px; 16px on phones, the smallest size at which iPhone Safari does not zoom in on tap).
+- **"One line at a time" off by default** (decided 2026-12-02): an admin can turn it on for everyone in Settings › Options.
 - **Full count is admin only** (decided 2026-12-02). Settings › Full count (the starting count and later full spot checks) can be saved only by an admin, because it sets a location's Unregistered count to 0. Floor staff and the cleanroom lead fix stock with Correct stock, which never touches Unregistered. The server refuses both for other roles.
 - Issue data comes from Oracle rows with `STATE = 'EMPLOYEE GOWN ISSUE'`, which covers all garment types; `SUIT_LEVEL` is the location; one row per garment.
 - `SUIT_BARCODE` + `INSERT_TIME` is unique; rows are never edited or deleted.

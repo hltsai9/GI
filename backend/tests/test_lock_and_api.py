@@ -141,3 +141,16 @@ def test_refuses_a_database_from_before_the_consolidation():
         with root.cursor() as cur:
             cur.execute("DROP DATABASE gi_old_test")
         root.close()
+
+
+@pytest.mark.usefixtures("fresh_db")
+def test_line_entry_option_is_off_by_default_and_admin_only():
+    from conftest import admin_headers
+    from gi.app import build_app
+    c = TestClient(build_app())
+    lead = {"x-dev-user": "dev-lead"}
+    assert c.get("/api/meta", headers=lead).json()["options"] == {"lineEntry": False}
+    assert c.put("/api/options", json={"lineEntry": True}, headers=lead).status_code == 403
+    assert c.put("/api/options", json={"lineEntry": True}, headers=admin_headers()).json() == {"lineEntry": True}
+    assert c.get("/api/meta", headers=lead).json()["options"] == {"lineEntry": True}
+    assert c.put("/api/options", json={"lineEntry": False}, headers=admin_headers()).json() == {"lineEntry": False}

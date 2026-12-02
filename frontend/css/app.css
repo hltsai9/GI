@@ -119,6 +119,10 @@ details.help[open] summary { margin-bottom: 4px; }
   border-radius: 16px; padding-bottom: 18px; animation: none; }
 [data-device="laptop"] .sheet-grip { display: none; }
 /* Correct stock: GI's number shows as a light placeholder, what you type in full weight. */
+/* Number boxes in the input grids (Receive, Correct stock, Full count, Minimums, History): the same size as the
+   Stock › Grid cells (15px). Phones need 16px in a text field, or iPhone Safari zooms the page in on tap. */
+.input.grid-input { min-height: 44px; padding: 4px 2px; text-align: center; font-size: 15px; font-weight: 600; }
+[data-device="phone"] .input.grid-input { font-size: 16px; }
 .save-bar { position: sticky; bottom: -16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: 0 -20px -16px; padding: 10px 20px 14px; background: var(--color-bg); border-top: 1px solid var(--color-divider); }
 [data-device="laptop"] .save-bar { margin: 0; padding: 12px 0; bottom: -40px; }

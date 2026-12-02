@@ -7,6 +7,25 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ## 2026-12-02
 
+### Receive › History: type the right quantity
+- **Asked for:** fixing a delivery should work like the other grids: type the number, not tap − / +.
+- Each line of an opened delivery now has a number box. Tap it, type the right quantity (the old number is selected, so typing replaces it); Enter moves to the next line.
+- Every change is listed under the lines ("10 → 12, +2") with what it does to stock. **One Save correction** sends them all; nothing is sent before (HIS-02, HIS-03).
+
+### Settings › Options: "One line at a time" switch (admin)
+- **Asked for:** an admin switch for "One line at a time" in Receive › New delivery, off by default.
+- New admin-only section **Settings › Options** with the switch. Off (the default): New delivery shows only the size × color grid and the Entry choice is hidden. On: floor staff can pick the line-by-line entry again (RCV-09).
+- Stored in a new `app_option` table (migration `007_app_option.sql`, runs on its own at start-up); every change is audited.
+
+### Smaller numbers in the entry grids
+- **Asked for:** the typing grids (Receive › New delivery, Stock › Grid › Minimums, Settings › Full count and Correct stock) used bigger numbers than Stock › Grid › On hand and Trends › Daily grid; the smaller look is preferred.
+- All of them now use one shared style at **15px** on laptops, the same as Stock › Grid.
+- **On phones it is 16px**, not smaller: iPhone Safari zooms the whole page in whenever you tap a box with text under 16px, which would make typing a grid jumpy. 16px is the smallest size that avoids it.
+
+### Checks
+- Prototype (`/flows/`) recaptured: the History steps show typing, the Admin flow shows Settings › Options, and the app map lists Options. Demo data refreshed.
+- 81 backend tests and 7 frontend tests pass.
+
 ### Minimums: typed, and saved once
 - **Problem reported:** setting a minimum with − / + was slow, and every tap was saved to the database straight away.
 - **Changed (Stock › Grid, lead and admin):**

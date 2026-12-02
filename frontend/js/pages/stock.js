@@ -169,11 +169,11 @@ function GridView({ meta, me }) {
             const differs = x && toMin(x.text) !== x.was;
             const color = meta.colors.find((k) => k.id === c.colorId)?.name ?? '';
             return h('input', {
-              class: 'input num min-cell', inputmode: 'numeric', enterkeyhint: 'next', value: text, placeholder: '·',
+              class: 'input num grid-input min-cell', inputmode: 'numeric', enterkeyhint: 'next', value: text, placeholder: '·',
               'aria-label': `${r.size} ${color}: minimum (${c.onHand} on hand)`, onFocus: selectAll, onKeyDown: nextMin,
               onInput: (e) => setMinDraft({ ...minDraft, [c.stockItemId]: { text: e.target.value.replace(/\D/g, ''), was: c.min ?? null,
                 label: `${meta.types.find((t) => t.id === typeId)?.plural ?? ''} · ${color} · ${r.size} · ${meta.locations.find((l) => l.id === locId)?.code ?? ''}` } }),
-              style: { minHeight: 48, textAlign: 'center', fontWeight: 600, fontSize: 18, padding: '6px 2px',
+              style: {
                 background: differs ? 'var(--color-accent-2-100)' : null, borderColor: differs ? 'var(--color-accent-2-700)' : null },
             });
           }
