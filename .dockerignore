@@ -1,4 +1,4 @@
-# Keep the build context small: only requirements.txt, backend/gi, backend/db and frontend/ are needed.
+# Keep the build context small: requirements.txt, backend/gi, backend/db, frontend/ and the flow page (design/flows) are needed.
 **/__pycache__
 **/*.pyc
 **/*.log
@@ -6,7 +6,8 @@
 .github
 .venv
 .pytest_cache
-design
+design/mockups
+design/flows/capture.js
 docs
 deploy
 backend/.env

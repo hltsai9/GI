@@ -20,11 +20,21 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 ### Smaller numbers in the entry grids
 - **Asked for:** the typing grids (Receive › New delivery, Stock › Grid › Minimums, Settings › Full count and Correct stock) used bigger numbers than Stock › Grid › On hand and Trends › Daily grid; the smaller look is preferred.
 - All of them now use one shared style at **15px** on laptops, the same as Stock › Grid.
-- **On phones it is 16px**, not smaller: iPhone Safari zooms the whole page in whenever you tap a box with text under 16px, which would make typing a grid jumpy. 16px is the smallest size that avoids it.
+- **Follow-up, same day: one size in every grid, phones included.** The phones had stayed at 16px (iPhone Safari zooms the page in when you tap a box with smaller text). Asked for every grid to match Trends › Daily grid, so the typing grids are now 15px semibold on phones too. To stop the iPhone zoom another way, the page tells iPhones and iPads not to zoom in on tap (`maximum-scale=1`); people can still pinch to zoom there. Android phones never zoom on tap and are left unchanged.
+  - Found on the way: an older phone rule made every text box 16px and outranked the grid style, so the grids were 16px on all phones, not only iPhones. The grid style now wins.
+
+### User flows page: Next runs through all flows; the phone opens in the middle
+- **Reported:** at the last step of the first flow (Go-live), Next did nothing. The steps were stored in a different order from the one on the page; Next now follows the page, so it runs from Go-live into Floor staff, then Cleanroom lead, then Admin. The button names the next flow ("Floor staff →").
+- **Asked for:** the phone in the middle of the screen, with the rest as background. Picking a step, ▶ Play or an app-map section now opens the phone in the centre over a dimmed page. The step text and Back / Next sit beside it (under it on a phone), and the flow's name and a dot per step (dashed dots = tab or menu taps) on the other side. Close with ×, Esc or a click on the dimmed area. A link to a step (`/flows/#floor-0008`) still opens that step.
+- The page itself now uses the full width for the app map and the flows.
+
+### The flow page ships with GI (`/flows/`)
+- **Asked:** how to put the flow page in our own environment. It is now part of the GI image: the Dockerfile copies `design/flows/index.html` and its screens into the web page, and GI serves it at **`https://<GI address>/flows/`** (an address without the closing slash is redirected). No pipeline change is needed; the next build and deploy brings it along. The capture script and the mockups stay out of the image.
+- It adds about 7 MB of screenshots to the image. The page loads its font from Google Fonts; where that is blocked, it falls back to Georgia and still works.
 
 ### Checks
 - Prototype (`/flows/`) recaptured: the History steps show typing, the Admin flow shows Settings › Options, and the app map lists Options. Demo data refreshed.
-- 81 backend tests and 7 frontend tests pass.
+- Prototype recaptured again with the 15px phone grids. 81 backend tests and 7 frontend tests pass. The image build itself could not be tried here (no Docker daemon in this sandbox).
 
 ### Minimums: typed, and saved once
 - **Problem reported:** setting a minimum with − / + was slow, and every tap was saved to the database straight away.

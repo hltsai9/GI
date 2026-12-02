@@ -324,7 +324,7 @@ All open questions are tracked as a checklist in [`TODO.md`](./TODO.md).
 
 ### Decided
 
-- **Typed numbers instead of −/+, and smaller grid text** (decided 2026-12-02): quantities in Receive › History and minimums are typed and saved once. The number boxes in the input grids use the same size as Stock › Grid (15px; 16px on phones, the smallest size at which iPhone Safari does not zoom in on tap).
+- **Typed numbers instead of −/+, and smaller grid text** (decided 2026-12-02): quantities in Receive › History and minimums are typed and saved once. The numbers in every grid, typed or not, are the same size as Trends › Daily grid (15px semibold), on phones too (decided 2026-12-02, replacing an earlier 16px on phones). On iPhones and iPads the page sets `maximum-scale=1` so Safari does not zoom in when a box is tapped; pinch zoom still works there. Other phones never zoom on tap and keep the default viewport.
 - **"One line at a time" off by default** (decided 2026-12-02): an admin can turn it on for everyone in Settings › Options.
 - **Full count is admin only** (decided 2026-12-02). Settings › Full count (the starting count and later full spot checks) can be saved only by an admin, because it sets a location's Unregistered count to 0. Floor staff and the cleanroom lead fix stock with Correct stock, which never touches Unregistered. The server refuses both for other roles.
 - Issue data comes from Oracle rows with `STATE = 'EMPLOYEE GOWN ISSUE'`, which covers all garment types; `SUIT_LEVEL` is the location; one row per garment.

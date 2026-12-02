@@ -58,6 +58,12 @@ def test_api_basics(tmp_path):
     page = c.get("/trends")
     assert page.status_code == 200 and "GI" in page.text and page.headers["cache-control"] == "no-cache"
     assert c.get("/missing.js").status_code == 404
+    # a folder with its own page (the user-flow prototype at /flows/)
+    (tmp_path / "flows").mkdir()
+    (tmp_path / "flows" / "index.html").write_text("<title>flows</title>")
+    r = c.get("/flows", follow_redirects=False)
+    assert r.status_code == 308 and r.headers["location"] == "/flows/"
+    assert "flows" in c.get("/flows/").text
 
 
 def test_server_starts_without_the_database_and_reports_it(monkeypatch):

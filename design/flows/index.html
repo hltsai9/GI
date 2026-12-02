@@ -28,7 +28,7 @@ h2 { font-size: 21px; font-weight: 600; margin: 0; }
 .muted { color: var(--color-neutral-700); }
 button { font: inherit; color: inherit; }
 
-.page { max-width: 1440px; margin: 0 auto; padding: 28px 28px 60px; display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 36px; align-items: start; }
+.page { max-width: 1280px; margin: 0 auto; padding: 28px 28px 60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; }
 header.top { grid-column: 1 / -1; border-bottom: 2px solid var(--color-text); padding-bottom: 16px; display: flex; gap: 24px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
 header.top p { margin: 0; max-width: 62ch; font-size: 15.5px; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--color-neutral-700); }
@@ -67,9 +67,21 @@ main { min-width: 0; }
 .role { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 2px; color: #fff; white-space: nowrap; }
 .r-floor { background: #0088b0; } .r-lead { background: #6a4aa0; } .r-admin { background: #d6006c; } .r-all { background: #605d5d; }
 
-/* Viewer */
-.viewer { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
-.phone { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 390 / 844; border-radius: 34px; padding: 10px; background: #201e1d; box-shadow: var(--shadow-lg); }
+/* Viewer: a dialog with the phone in the middle of the screen; the page stays behind it, dimmed. */
+dialog.viewer { border: none; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: transparent; color: var(--color-text); overflow: auto; }
+dialog.viewer::backdrop { background: color-mix(in srgb, #201e1d 74%, transparent); backdrop-filter: blur(3px); }
+.stage { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 32px; padding: 3vh 24px; }
+.stage > .side { display: flex; flex-direction: column; gap: 12px; width: min(100%, 340px); }
+.stage > .side.left { justify-self: end; align-items: flex-end; }
+.flowname { color: #fff; text-align: right; }
+.flowname .kicker { color: var(--color-accent-200); }
+.flowname h2 { font-size: 24px; margin-top: 4px; }
+.dots { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1px solid #fff; background: transparent; cursor: pointer; }
+.dots button.navdot { border-style: dashed; width: 9px; height: 9px; margin: 1px; }
+.dots button.on { background: #fff; }
+.close { position: fixed; top: 14px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: none; background: #fff; font-size: 22px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); z-index: 1; }
+.phone { position: relative; height: min(90dvh, 820px); aspect-ratio: 390 / 844; border-radius: 34px; padding: 10px; background: #201e1d; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .screen { position: relative; width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: var(--color-bg); }
 .screen img { width: 100%; height: 100%; display: block; }
 .hot { position: absolute; border: 2.5px solid var(--color-accent-2); border-radius: 6px; cursor: pointer; background: color-mix(in srgb, var(--color-accent-2) 10%, transparent); animation: pulse 1.6s ease-out infinite; padding: 0; }
@@ -87,13 +99,15 @@ main { min-width: 0; }
 .nav button { flex: 1; min-height: 42px; border: 1px solid var(--color-divider); background: #fff; border-radius: 2px; cursor: pointer; font-size: 14.5px; }
 .nav button.primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
 .nav button:disabled { opacity: .45; cursor: default; }
-.hint { font-size: 12.5px; color: var(--color-neutral-700); text-align: center; }
+.hint { font-size: 12.5px; color: #fff; opacity: .85; }
 footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); border-top: 1px solid var(--color-divider); padding-top: 12px; }
 
 @media (max-width: 980px) {
-  .page { grid-template-columns: 1fr; padding: 18px 16px 40px; gap: 22px; }
-  .viewer { position: static; order: -1; }
-  header.top { order: -2; }
+  .page { padding: 18px 16px 40px; gap: 22px; }
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 64px 16px 24px; }
+  .stage > .side.left { justify-self: center; align-items: center; }
+  .flowname { text-align: center; } .dots { justify-content: center; }
+  .phone { height: auto; width: min(100%, 340px, calc(78dvh * 390 / 844)); }
   .appmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { font-size: 27px; }
 }
@@ -107,8 +121,8 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
       <h1>User flows</h1>
       <p>How each person moves through GI on a phone: going live, the floor staff's day, the cleanroom lead and the admin.
         Every screen is a real screenshot of the app (390 px phone, demo data). Every tap is a step, including the bottom
-        tabs and the Settings section menu (the dashed steps). Pick a step, then <b>tap the pink box</b> on the phone to go
-        on, or use ← →.</p>
+        tabs and the Settings section menu (the dashed steps). Pick a step (or ▶ Play) and the phone opens in the middle of the screen; then <b>tap the pink box</b> on the phone to go
+        on, or use ← →. Esc closes it.</p>
     </div>
     <div class="legend">
       <span><i class="dot r-floor"></i>Floor staff</span>
@@ -126,8 +140,15 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
     <div id="lanes"></div>
   </main>
 
-  <aside class="viewer" aria-label="Prototype">
+  <dialog class="viewer" id="viewer" aria-label="Prototype">
+   <button class="close" id="close" type="button" aria-label="Close">×</button>
+   <div class="stage" id="stage">
+    <div class="side left">
+      <div class="flowname"><div class="kicker" id="fkicker"></div><h2 id="fname"></h2></div>
+      <div class="dots" id="dots"></div>
+    </div>
     <div class="phone"><div class="screen" id="screen"><img id="shot" alt=""><button class="hot" id="hot" type="button"></button></div></div>
+    <div class="side">
     <div class="caption" aria-live="polite">
       <div class="where"><span id="where"></span><span id="role"></span></div>
       <div class="path" id="path"></div>
@@ -136,8 +157,10 @@ footer { grid-column: 1 / -1; font-size: 13px; color: var(--color-neutral-700); 
       <div class="tap" id="tap"></div>
     </div>
     <div class="nav"><button id="prev" type="button">← Back</button><button id="next" class="primary" type="button">Next →</button></div>
-    <div class="hint">Keyboard: ← → · Links to a step: copy the address</div>
-  </aside>
+    <div class="hint">Keyboard: ← → · Esc or a click outside closes · Links to a step: copy the address</div>
+    </div>
+   </div>
+  </dialog>
 
   <footer>Screens captured <span id="captured">2026-12-02</span> from the running app with <code>design/flows/capture.js</code>.
     Requirements: <code>docs/URD.md</code> · Phone plan: <code>docs/UX_PLAN.md</code> · Steps in words: <code>docs/USER_GUIDE.md</code>.</footer>
@@ -167,7 +190,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); } e.append(...kids.flat().filter((k) => k != null)); return e; };
 const roleTag = (r) => el('span', { class: `role r-${r}` }, ROLE_NAME[r]);
 const inFlow = (f) => STEPS.filter((s) => s.flow === f);
-let cur = 0;
+// Steps in the order the flows are shown on the page, so Next runs on from one flow into the next.
+const ORDER = FLOWS.flatMap((f) => inFlow(f.id).map((s) => STEPS.indexOf(s)));
+let cur = ORDER[0];
+const go = (d) => { const p = ORDER.indexOf(cur) + d; if (p >= 0 && p < ORDER.length) show(ORDER[p]); };
 
 function build() {
   for (const col of APP) {
@@ -200,7 +226,10 @@ function build() {
 }
 
 function show(i, push = true) {
-  cur = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (i < 0 || i >= STEPS.length) return;
+  cur = i;
+  const dlg = $('viewer');
+  if (!dlg.open) { dlg.showModal(); document.body.style.overflow = 'hidden'; }
   const s = STEPS[cur];
   const flow = FLOWS.find((f) => f.id === s.flow);
   const steps = inFlow(s.flow);
@@ -220,9 +249,16 @@ function show(i, push = true) {
   $('title').textContent = s.title;
   $('text').textContent = s.text;
   $('tap').textContent = s.tapLabel ? `Tap: ${s.tapLabel}` : (k === steps.length - 1 ? 'End of this flow.' : 'Next: use Next →');
-  $('prev').disabled = k === 0;
-  $('next').textContent = k === steps.length - 1 ? 'Next flow →' : 'Next →';
-  $('next').disabled = cur === STEPS.length - 1;
+  const pos = ORDER.indexOf(cur), last = pos === ORDER.length - 1;
+  const nextFlow = !last && STEPS[ORDER[pos + 1]].flow !== s.flow ? FLOWS.find((f) => f.id === STEPS[ORDER[pos + 1]].flow) : null;
+  if (!s.tapLabel && k === steps.length - 1) $('tap').textContent = last ? 'End of the last flow.' : `End of this flow. Next: ${nextFlow.name}.`;
+  $('prev').disabled = pos === 0;
+  $('next').textContent = nextFlow ? `${nextFlow.name} →` : 'Next →';
+  $('next').disabled = last;
+  $('fkicker').textContent = `Flow ${FLOWS.indexOf(flow) + 1} of ${FLOWS.length}`;
+  $('fname').textContent = flow.name;
+  $('dots').replaceChildren(...steps.map((x, j) => el('button', { type: 'button', class: `${x.nav ? 'navdot' : ''}${j === k ? ' on' : ''}`, title: `${j + 1}. ${x.title}`,
+    'aria-label': `Step ${j + 1}: ${x.title}`, onclick: () => show(STEPS.indexOf(x)) })));
   document.querySelectorAll('.node').forEach((n) => n.classList.toggle('on', Number(n.dataset.i) === cur));
   document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.screen === s.screen));
   const node = document.querySelector(`.node[data-i="${cur}"]`);
@@ -231,21 +267,31 @@ function show(i, push = true) {
     if (node.offsetLeft < t.scrollLeft || node.offsetLeft + node.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollTo({ left: node.offsetLeft - 24, behavior: 'smooth' });
   }
   if (push) history.replaceState(null, '', `#${s.id}`);
-  const nx = STEPS[cur + 1];
+  const nx = STEPS[ORDER[pos + 1]];
   if (nx) new Image().src = `screens/${nx.id}.jpg`;
 }
 
 build();
-$('hot').addEventListener('click', () => show(cur + 1));
-$('next').addEventListener('click', () => show(cur + 1));
-$('prev').addEventListener('click', () => show(cur - 1));
-document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea')) return;
-  if (e.key === 'ArrowRight') show(cur + 1);
-  if (e.key === 'ArrowLeft') show(cur - 1);
+$('hot').addEventListener('click', () => go(1));
+$('next').addEventListener('click', () => go(1));
+$('prev').addEventListener('click', () => go(-1));
+const closeViewer = () => $('viewer').close();
+$('close').addEventListener('click', closeViewer);
+// A click on the dimmed area around the phone and caption closes the viewer.
+$('stage').addEventListener('click', (e) => { if (e.target === e.currentTarget || e.target.classList.contains('side')) closeViewer(); });
+$('viewer').addEventListener('close', () => {
+  document.body.style.overflow = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  document.querySelector(`.node[data-i="${cur}"]`)?.focus({ preventScroll: true });
 });
+document.addEventListener('keydown', (e) => {
+  if (!$('viewer').open || e.target.closest('input, textarea')) return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+// A link to a step (#floor-0003) opens the viewer on it; otherwise the page opens on the flows.
 const start = STEPS.findIndex((s) => `#${s.id}` === location.hash);
-show(start >= 0 ? start : STEPS.findIndex((s) => s.flow === 'golive'), false);
+if (start >= 0) show(start, false);
 </script>
 </body>
 </html>

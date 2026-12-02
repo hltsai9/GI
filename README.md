@@ -18,7 +18,7 @@ How issues are counted:
 - [Kubernetes with Azure DevOps](docs/KUBERNETES_DEPLOYMENT.md) — deploying to the company cluster
 - [Release notes](docs/RELEASE_NOTES.md) — what changed each day (Phoenix time)
 - [UI mockups](design/mockups/) — open the `.dc.html` files in a browser
-- [User flows](design/flows/index.html) — clickable flow map with real phone screens; online at https://hltsai9.github.io/GI/flows/
+- [User flows](design/flows/index.html) — clickable flow map with real phone screens; online at https://hltsai9.github.io/GI/flows/, and at `/flows/` on every GI deployment (the Dockerfile copies it into the image)
 
 **Live demo:** https://hltsai9.github.io/GI/ — the frontend with recorded mock data, read-only (see [Demo on GitHub Pages](#demo-on-github-pages)).
 

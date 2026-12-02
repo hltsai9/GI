@@ -77,7 +77,7 @@ Built as planned, with these choices:
 - Full count keeps every size and color (counting needs them all), but gets the readable column names;
 - the Daily grid's two numbers per cell stay for now (Phase 3.4).
 
-1. Inputs at 16 px on phones (stops the iPhone zoom).
+1. Inputs at 16 px on phones (stops the iPhone zoom). *Since 2026-12-02 grid number boxes are 15px like the other grids; on iPhone/iPad the zoom is stopped with `maximum-scale=1` instead (pinch zoom still works there).*
 2. Text size: tab labels, section labels and table headers at least 13 px on phones.
 3. Grids: hide colors and sizes that are empty everywhere for that garment and location, with a "Show all" switch;
    full column names (rotate or abbreviate with a legend: WH, BU, BK…).

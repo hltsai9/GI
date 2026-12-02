@@ -14,7 +14,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -516,6 +516,11 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
         if path.startswith("api/") or path == "api" or not has_page:
             raise HttpError(404, "not found")
         f = (root / path).resolve()
+        if path and f.is_dir() and f.is_relative_to(root) and (f / "index.html").is_file():
+            # A folder with its own page, e.g. the user-flow prototype at /flows/.
+            if not path.endswith("/"):
+                return RedirectResponse(f"/{path}/", status_code=308)
+            return FileResponse(f / "index.html", headers={"Cache-Control": "no-cache"})
         if path and f.is_file() and f.is_relative_to(root) and f.name != "config.local.js":
             # No build step and no hashed file names: let browsers revalidate everything (cheap 304s).
             return FileResponse(f, headers={"Cache-Control": "no-cache"})
