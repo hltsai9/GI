@@ -13,6 +13,9 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
   - **31 PBIs with 139 Tasks**, grouped by area tags (Foundation, Deployment, Receive, Stock, Trends, Counts, Import, Data quality, Roles, UX, Docs). Each Task is a child of its PBI.
   - Work already delivered is **Done**. Work the notes name as not built yet is **New / To Do**: Data quality step 2, backend tests in the company pipeline, UX plan phase 2 (2.2–2.4), the Oracle index questions for the DBA, and checking that the first company build serves `/flows/`.
   - Earlier designs that were later replaced (Node.js backend, nginx, RECTIME bookmarks) are folded into the PBI that replaced them, not listed separately.
+- **Follow-up: date and effort for each task.** Every task now has a **start and finish date** (the Phoenix dates in these notes) and an **effort in hours**. The hours are **estimates** of what a developer would need for the task by hand; the real time was not tracked. Total: 647 h done, 42 h open.
+  - CSV columns for Tasks: Start Date, Finish Date, Original Estimate, Completed Work, Remaining Work. For PBIs: the date span, and Effort = the total hours of its tasks.
+  - The date and effort are also written in each item's Description, so they survive if a column has to be dropped because the company's process doesn't have that field.
 
 ### Receive › History: type the right quantity
 - **Asked for:** fixing a delivery should work like the other grids: type the number, not tap − / +.

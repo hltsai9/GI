@@ -1,171 +1,171 @@
-ID,Work Item Type,Title 1,Title 2,State,Tags,Description
-,Product Backlog Item,"Requirements, data model and UI mockups",,Done,GI; Foundation,"URD v0.1 to v0.10 with the decisions recorded (Oracle as the issue source, MariaDB, stock = starting count + deliveries - issues, layout by device type, unregistered garments). Data model review with 10 schema fixes. Started 2026-10-19."
-,Task,,Write the URD (v0.1-v0.10) and the build plan,Done,GI; Foundation,
-,Task,,Record open questions in docs/TODO.md,Done,GI; Foundation,
-,Task,,Add the UI mockups and the Broadsheet design system,Done,GI; Foundation,
-,Task,,"Data model review: app_user, DATETIME(6), real foreign keys, delivery_correction, audit_log, correction reasons as ENUM",Done,GI; Foundation,
-,Product Backlog Item,Stock ledger as the only way stock changes,,Done,GI; Foundation,Every stock change is a ledger entry; a nightly check confirms stock equals the sum of its ledger. Delivered 2026-11-18.
-,Task,,"Schema migrations and reference data (sizes, colors, garment types, locations)",Done,GI; Foundation,
-,Task,,"Ledger-based stock updates for deliveries, issues, counts and corrections",Done,GI; Foundation,
-,Task,,Nightly ledger check (stock = sum of ledger),Done,GI; Foundation,
-,Task,,"Garment units: gowns and hoods in pieces, boots in pairs",Done,GI; Foundation,
-,Product Backlog Item,Python backend and a web page without a build step,,Done,GI; Foundation,"Company CI builds from a Python base image, so no Node.js anywhere: backend rewritten in Python (FastAPI, SQLAlchemy Core, PyMySQL); web page in plain HTML, CSS and JavaScript modules. API and screens unchanged. Delivered 2026-11-19."
-,Task,,Rewrite the backend in Python (FastAPI),Done,GI; Foundation,
-,Task,,"Rewrite the web page as plain HTML/CSS/JS (no React, no build step)",Done,GI; Foundation,
-,Task,,Port the backend tests to pytest,Done,GI; Foundation,
-,Task,,Check every screen against the previous version (laptop and phone),Done,GI; Foundation,
-,Product Backlog Item,Database set-up and migrations,,Done,GI; Foundation,"Migrations run by themselves at start-up under a database lock. Base schema consolidated into 001_schema.sql and 002_reference_data.sql (drop and re-create, 2026-11-23 and 2026-11-24); an older database is refused at start-up with a clear message. Later migrations 003-007 need no drop."
-,Task,,Automatic migrations under a MariaDB lock,Done,GI; Foundation,
-,Task,,Consolidate the schema into two base files,Done,GI; Foundation,
-,Task,,Refuse a database set up by an older GI version,Done,GI; Foundation,
-,Task,,Document the drop / re-create steps for the owner,Done,GI; Foundation,
-,Product Backlog Item,"One Docker image on the company Kubernetes, deployed by Azure DevOps",,Done,GI; Deployment,"GI ships as one image (API + web page) built from the root Dockerfile on the company Python base image, deployed by deploy/azure-pipelines.yml to the company Kubernetes with the on-premise MariaDB. Passwords only in secret pipeline variables -> Secret gi-secrets. Delivered 2026-11-19."
-,Task,,"Dockerfile on the company Python base image (PYTHON_IMAGE, PIP_INDEX_URL, proxy, company CA)",Done,GI; Deployment,
-,Task,,Azure pipeline: build and push in two steps (Docker@2),Done,GI; Deployment,
-,Task,,"Kubernetes manifests, ConfigMap and Secret gi-secrets from secret variables",Done,GI; Deployment,
-,Task,,"Port 8000 and user 1000, read-only filesystem (company Kubernetes / Istio)",Done,GI; Deployment,
-,Task,,"Two replicas: import and migrations under a MariaDB lock, clean shutdown",Done,GI; Deployment,
-,Task,,"Start without MariaDB: liveness OK, readiness 503 with the reason, retry in the background",Done,GI; Deployment,
-,Task,,"Docker Compose for the test environment, with backup script",Done,GI; Deployment,
-,Task,,Deployment SOP and Kubernetes deployment guide,Done,GI; Deployment,
-,Product Backlog Item,CI: frontend checks before the image build,,Done,GI; Deployment,A Test stage in deploy/azure-pipelines.yml runs the frontend checks (Node.js 22 via NodeTool@0); if one fails the image is not built or deployed. Results in the run's Tests tab. Delivered 2026-11-30.
-,Task,,Add the Test stage before Build,Done,GI; Deployment,
-,Task,,Publish the test results to the Tests tab,Done,GI; Deployment,
-,Task,,Document what to do when agents cannot reach nodejs.org,Done,GI; Deployment,
-,Product Backlog Item,Online demo on GitHub Pages,,Done,GI; Deployment,"The real web page in read-only demo mode with recorded responses, at https://hltsai9.github.io/GI/. The user can be switched to see each role."
-,Task,,Pages workflow and recorded demo data (frontend/demo-data),Done,GI; Deployment,
-,Task,,"Demo mode: read-only, refuses every change",Done,GI; Deployment,
-,Task,,Choose the user in the demo (Settings > This device),Done,GI; Deployment,
-,Task,,Fix: demo stopped updating (script check parses .mjs copies),Done,GI; Deployment,
-,Task,,Publish the user-flows page at /flows/,Done,GI; Deployment,
-,Product Backlog Item,Receive a delivery (floor staff),,Done,GI; Receive,"Floor staff type what came off the truck and post it; stock goes up at once. Size x color grid with every size and color in a fixed place, pinned garment / location / color header, Enter moves to the next box. A retry never double-posts. Page title ""Off truck""."
-,Task,,"Post a delivery (idempotency key, never double-posted)",Done,GI; Receive,
-,Task,,Size x color grid entry with Enter to the next box,Done,GI; Receive,
-,Task,,Fixed positions for every size and color; pinned header while scrolling,Done,GI; Receive,
-,Task,,"Draft kept when switching garment, location or mode, and across a reload",Done,GI; Receive,
-,Task,,Totals per unit and a button per garment / location already typed,Done,GI; Receive,
-,Task,,Tapping a box selects its number so typing replaces it,Done,GI; Receive,
-,Product Backlog Item,Fix or void a past delivery (Receive > History),,Done,GI; Receive,"Open a delivery, type the right quantities (changes listed as ""10 -> 12, +2"" with the stock effect), one Save correction (HIS-02, HIS-03). Void takes the whole delivery out of stock. Admin can delete a test delivery completely."
-,Task,,Correct a delivery (difference only) and void it,Done,GI; Receive,
-,Task,,Type quantities instead of -/+; list the changes; one Save correction,Done,GI; Receive,
-,Task,,Confirmation in the app's own panel (browser confirm() blocked on some phones),Done,GI; Receive,
-,Task,,"Admin: delete a test delivery and recalculate stock (audited, migration 005)",Done,GI; Receive,
-,Product Backlog Item,"Site option: ""One line at a time"" (admin)",,Done,GI; Receive,"Settings > Options (admin only) has a switch for line-by-line entry in Receive > New delivery. Off by default: only the size x color grid. Stored in app_option (migration 007), every change audited (RCV-09)."
-,Task,,Table app_option (migration 007) and audit of changes,Done,GI; Receive,
-,Task,,"PUT /api/options, admin only",Done,GI; Receive,
-,Task,,Settings > Options section with the switch,Done,GI; Receive,
-,Task,,Hide the Entry choice in Receive when the option is off,Done,GI; Receive,
-,Task,,"Tests: off by default, admin only",Done,GI; Receive,
-,Product Backlog Item,Stock summary per location,,Done,GI; Stock,"Stock > Summary shows P1 and P2 per garment, each with today's in and out, plus the unregistered count; no total and no days of cover (STK-01). Reorder lists items below minimum, most urgent first. Numbers refresh every minute."
-,Task,,P1 / P2 side by side with today's in (blue) and out (pink),Done,GI; Stock,
-,Task,,Remove the total and the days-of-cover estimate (STK-01),Done,GI; Stock,
-,Task,,"Reorder table with column titles, most urgent first",Done,GI; Stock,
-,Task,,Unregistered count per location and the warning,Done,GI; Stock,
-,Task,,"Refresh the numbers on screen every minute; Summary ""out"" matches the Daily grid",Done,GI; Stock,
-,Product Backlog Item,Stock grid and minimums,,Done,GI; Stock,"Stock > Grid by size and color with below / close-to-minimum marks. Minimums are typed: one item in its sheet, or many at once in Minimums mode, saved in one request and one transaction (PUT /api/stock/minimums; GRD-03, GRD-07)."
-,Task,,"Hide empty sizes and colors, with ""Show all""",Done,GI; Stock,
-,Task,,Full column names; marks for below and close to minimum,Done,GI; Stock,
-,Task,,Item details in a bottom sheet on phones,Done,GI; Stock,
-,Task,,Type a minimum in the sheet with one Save,Done,GI; Stock,
-,Task,,"Minimums mode: type many, changes listed, one bulk save (all or nothing, audited)",Done,GI; Stock,
-,Product Backlog Item,Trends over time and breakdown,,Done,GI; Trends,"Stock, deliveries and issues over 7 / 14 / 30 / 90 days, P1 and P2 shown separately in every chart, with an instant hover read-out. Delivered per day in Breakdown; issued bars in pink."
-,Task,,Charts with instant hover / tap read-out,Done,GI; Trends,
-,Task,,P1 and P2 in every chart (byLocation in the API),Done,GI; Trends,
-,Task,,Move Delivered to Breakdown; issued charts in pink,Done,GI; Trends,
-,Task,,Same spacing under the title on every page,Done,GI; Trends,
-,Product Backlog Item,Trends daily grid,,Done,GI; Trends,"For one garment and location: delivered (+) and issued (-) per size and color on one day, with totals; day navigation and Today. Totals name the location and include hidden sizes and colors."
-,Task,,API: /api/stock/grid with day or days adds delivered and issued,Done,GI; Trends,
-,Task,,"Daily grid view with previous / next day, date field and Today",Done,GI; Trends,
-,Task,,"Totals per location, including sizes and colors hidden in Settings",Done,GI; Trends,
-,Product Backlog Item,Starting count and full count (admin only),,Done,GI; Counts,"The starting count with an as-of time sets stock at go-live; later deliveries are kept and later issues applied. A full spot check resets the Unregistered count. Only an admin can use Settings > Full count (DQ-06, ADJ-05); the server refuses everyone else."
-,Task,,Starting count with an as-of cut-off,Done,GI; Counts,
-,Task,,Full spot check clears the location's Unregistered count,Done,GI; Counts,
-,Task,,Full count restricted to admin in the UI and on the server,Done,GI; Counts,
-,Task,,Admin: reset a location's starting count (audited),Done,GI; Counts,
-,Task,,Fix: full count could not be saved on phones (app confirmation panel),Done,GI; Counts,
-,Product Backlog Item,Correct stock as a grid,,Done,GI; Counts,"Settings > Correct stock: choose garment and location, GI's number in grey in each box, type only what differs, changes listed, one reason for all, one confirmed save (ADJ-02). Never changes the Unregistered count."
-,Task,,Grid with GI's number as a placeholder; changed boxes marked,Done,GI; Counts,
-,Task,,"Changes list with remove, across garments and locations",Done,GI; Counts,
-,Task,,One reason (note for Other) and one confirmed save,Done,GI; Counts,
-,Task,,"Recent corrections: latest 5 with Show more, starting counts left out",Done,GI; Counts,
-,Product Backlog Item,Issue import from Oracle,,Done,GI; Import,Issues come from the Oracle issue table (STATE = EMPLOYEE GOWN ISSUE). INSERT_TIME is Phoenix time; RECTIME is not used. Each run reads from the newest scan minus 24 h (ORA-03); each scan counts once (ORA-02); a daily 3-day sweep alerts on late records. Mock source for testing.
-,Task,,Oracle source and a mock generator (same data on every replica),Done,GI; Import,
-,Task,,Read from the newest scan minus ORACLE_LOOKBACK_HOURS (ORA-03),Done,GI; Import,
-,Task,,Daily 3-day sweep with an alert for late records,Done,GI; Import,
-,Task,,Time check: flag scan times in the future (ORA-13),Done,GI; Import,
-,Task,,Each scan once (barcode + INSERT_TIME); trim padding spaces from barcodes,Done,GI; Import,
-,Task,,Unmapped values held until mapped; GOWN / OTHER / OTHER to the unregistered bucket,Done,GI; Import,
-,Product Backlog Item,Upload an Oracle export (CSV) in Settings > Import,,Done,GI; Import,"Until Oracle is reachable, an admin uploads the issue export. The whole file is checked first; rows already in GI are skipped; the import runs in the background with progress. ISSUE_SOURCE=csv."
-,Task,,Upload with a check of the whole file first (problem lines listed),Done,GI; Import,
-,Task,,Background import with progress saved every 500 rows,Done,GI; Import,
-,Task,,Skip rows already in GI; overlapping files are safe,Done,GI; Import,
-,Task,,Accept Oracle date formats with seconds,Done,GI; Import,
-,Task,,Refuse barcodes damaged by Excel (scientific notation with a sign); accept real ones like 996000027999E030,Done,GI; Import,
-,Task,,"Keep barcodes exact: spaces, quotes, case (migration 005)",Done,GI; Import,
-,Product Backlog Item,Barcode master,,Done,GI; Import,GI keeps the latest row per barcode (ORA-14) and uses it to decide repeated scans (ORA-15) and fill empty values; scans it cannot decide wait. Large files are saved in the background in batches; the daily Oracle read takes only new rows.
-,Task,,Latest row per barcode; ties not used and listed; rows without RECTIME count as oldest,Done,GI; Import,
-,Task,,Decide repeated scans and fill empty type / color / size,Done,GI; Import,
-,Task,,"""Waiting for the barcode master"" list, re-decided after every upload",Done,GI; Import,
-,Task,,"Upload in the background, 2,000 rows per batch, with progress (238,000 rows tested)",Done,GI; Import,
-,Task,,Daily read of only new rows (BARCODE_MASTER_LOOKBACK_HOURS); Read from Oracle now,Done,GI; Import,
-,Task,,Setting renamed to ORACLE_BARCODE_MASTER_TABLE,Done,GI; Import,
-,Product Backlog Item,Oracle value mapping and reference values,,Done,GI; Import,Settings > Oracle values maps each Oracle value to GI's; held rows are released when all four values are mapped. Values are compared without case or surrounding spaces. New sizes and colors added.
-,Task,,Map values; clear result message under the row,Done,GI; Import,
-,Task,,"Treat ""White"" and ""WHITE"" as the same (migration 004 clean-up)",Done,GI; Import,
-,Task,,Locations named P1 and P2,Done,GI; Import,
-,Task,,"New sizes and colors: Grey, XSM, 5XLG-7XLG, UNI, ESD",Done,GI; Import,
-,Product Backlog Item,Data quality: unregistered barcodes,,Done,GI; Data quality,Settings > Data quality lists garments issued with unregistered barcodes per day; a barcode can be left out (and counted again). Downloads are Excel files that keep all 16 digits.
-,Task,,"Unregistered barcodes per day, top 200 with Find a barcode",Done,GI; Data quality,
-,Task,,Leave out / Count again per barcode (table excluded_barcode),Done,GI; Data quality,
-,Task,,Excel downloads with barcodes as text cells,Done,GI; Data quality,
-,Task,,Locations shown as P1 / P2,Done,GI; Data quality,
-,Product Backlog Item,Data quality: conflicting values and barcode master disagreements,,Done,GI; Data quality,"Reports barcodes counted with different values, same-scan rows that were not counted, and barcode master rows that disagree. History is kept; decided repeated scans are no longer listed."
-,Task,,Record same-scan rows with other values (issue_import_conflict) and alert,Done,GI; Data quality,
-,Task,,Conflicting values: count and download only,Done,GI; Data quality,
-,Task,,Leave out repeated scans the barcode master decided,Done,GI; Data quality,
-,Task,,"""Barcode master: rows that disagree"" list with download",Done,GI; Data quality,
-,Product Backlog Item,Performance with a large issue history,,Done,GI; Data quality,"Measured on a test database of about six months (180,000 issues): Data quality page 260 ms -> 150 ms; earlier, one week of issues 282 ms -> 74 ms."
-,Task,,Indexes for day and barcode lookups,Done,GI; Data quality,
-,Task,,"Data quality: only the top 200 barcodes, search on the server",Done,GI; Data quality,
-,Task,,Fetch all script files at once (first load 1.0 s -> 0.5 s),Done,GI; Data quality,
-,Task,,Server-Timing header and slow-request log,Done,GI; Data quality,
-,Task,,Data quality step 1: indexes and a stored flag (migration 006),Done,GI; Data quality,
-,Product Backlog Item,Roles and the admin passcode,,Done,GI; Roles,"Settings sections shown by role and checked on the server: floor staff, cleanroom lead, viewer, admin. Admin needs a passcode (secret GI_ADMIN_PASSCODE), unlocked for 12 hours per device."
-,Task,,"Settings sections by role, same rules on the server",Done,GI; Roles,
-,Task,,Admin passcode lock (12 h per device),Done,GI; Roles,
-,Task,,Fix: the passcode could not be typed,Done,GI; Roles,
-,Task,,"Opening tab per role (floor staff on Receive, others on Stock)",Done,GI; Roles,
-,Product Backlog Item,Phone layout (UX plan phase 1) and look and feel,,Done,GI; UX,"Restyled to the mockups (Broadsheet). Phone review and plan (docs/UX_PLAN.md); phase 1 done 2026-11-24. Bottom tab bar on phones (approved change from the mockup). One number size in every grid (15px semibold), with iPhone tap zoom stopped."
-,Task,,Restyle to the mockups with the Broadsheet stylesheet,Done,GI; UX,
-,Task,,Phone UX review and 4-phase plan,Done,GI; UX,
-,Task,,Bottom tab bar on phones,Done,GI; UX,
-,Task,,Readable small text; long help folded; wide tables as cards on phones,Done,GI; UX,
-,Task,,One number size in every grid; no iPhone zoom on tap (maximum-scale=1 on iOS),Done,GI; UX,
-,Product Backlog Item,User guide and getting-started page,,Done,GI; Docs,"docs/USER_GUIDE.md for the people using GI (by role, How to start in go-live order), a shared getting-started page, README, and scan-state diagrams."
-,Task,,User guide by role,Done,GI; Docs,
-,Task,,"""How to start"" in go-live order",Done,GI; Docs,
-,Task,,Shared getting-started page,Done,GI; Docs,
-,Task,,Scan-state diagrams (docs/SCAN_STATES.md),Done,GI; Docs,
-,Task,,README brought up to date,Done,GI; Docs,
-,Product Backlog Item,User flows prototype,,Committed,GI; Docs,"design/flows: 15 short flows, each one job with its purpose, played on real phone screenshots in a centred phone. Screens captured from the running app by design/flows/capture.js. Shipped in the GI image at /flows/ and on the demo site."
-,Task,,Capture script taking real screenshots with the demo data,Done,GI; Docs,
-,Task,,Flow page with app map and phone viewer; every tap is a step,Done,GI; Docs,
-,Task,,Phone opens in the middle over the dimmed page,Done,GI; Docs,
-,Task,,"List of 15 flows, each with its purpose",Done,GI; Docs,
-,Task,,Ship the page in the image at /flows/ (server serves folder pages),Done,GI; Docs,
-,Task,,Check the first company pipeline build serves /flows/,To Do,GI; Docs,
-,Product Backlog Item,Data quality step 2: per-barcode summary table,,New,GI; Data quality,"The conflicting-values count still groups all issues (about 60 ms at six months, roughly double after a year). A per-barcode summary table removes that."
-,Task,,Design the per-barcode summary table and how it is kept up to date,To Do,GI; Data quality,
-,Task,,Migration and back-fill,To Do,GI; Data quality,
-,Task,,Switch the Data quality queries to it and measure,To Do,GI; Data quality,
-,Product Backlog Item,Backend tests in the company pipeline,,New,GI; Deployment,"The backend tests (about 8 s) need a throwaway MariaDB next to them, and one test needs changing to run without MariaDB's root user."
-,Task,,Throwaway MariaDB service in the Test stage,To Do,GI; Deployment,
-,Task,,Change the test that needs the MariaDB root user,To Do,GI; Deployment,
-,Task,,Publish the backend results to the Tests tab,To Do,GI; Deployment,
-,Product Backlog Item,UX plan phase 2: faster deliveries (remaining items),,New,GI; Receive,Not built yet from phase 2 of docs/UX_PLAN.md.
-,Task,,2.2 Usual sizes and colors first,To Do,GI; Receive,
-,Task,,2.3 Review screen before posting,To Do,GI; Receive,
-,Task,,"2.4 ""My location"" per phone",To Do,GI; Receive,
-,Product Backlog Item,Oracle indexes (questions for the DBA),,New,GI; Import,"Open questions in docs/TODO.md: index on (STATE, INSERT_TIME) in the issue table (ORA-10), and on RECTIME in the barcode master (ORA-14)."
-,Task,,"Ask the DBA about an index on (STATE, INSERT_TIME)",To Do,GI; Import,
-,Task,,Ask the DBA about an index on RECTIME in the barcode master,To Do,GI; Import,
+ID,Work Item Type,Title 1,Title 2,State,Tags,Start Date,Finish Date,Original Estimate,Completed Work,Remaining Work,Effort,Description
+,Product Backlog Item,"Requirements, data model and UI mockups",,Done,GI; Foundation,2026-10-19,2026-11-18,,,,36,"URD v0.1 to v0.10 with the decisions recorded (Oracle as the issue source, MariaDB, stock = starting count + deliveries - issues, layout by device type, unregistered garments). Data model review with 10 schema fixes. Started 2026-10-19. Effort: 36 h in total (estimate, sum of its tasks)."
+,Task,,Write the URD (v0.1-v0.10) and the build plan,Done,GI; Foundation,2026-10-19,2026-11-18,24,24,0,,Done 2026-10-19 to 2026-11-18. Effort: 24 h (estimate).
+,Task,,Record open questions in docs/TODO.md,Done,GI; Foundation,2026-10-21,2026-10-21,2,2,0,,Done 2026-10-21. Effort: 2 h (estimate).
+,Task,,Add the UI mockups and the Broadsheet design system,Done,GI; Foundation,2026-10-19,2026-10-19,2,2,0,,Done 2026-10-19. Effort: 2 h (estimate).
+,Task,,"Data model review: app_user, DATETIME(6), real foreign keys, delivery_correction, audit_log, correction reasons as ENUM",Done,GI; Foundation,2026-10-21,2026-11-18,8,8,0,,Done 2026-10-21 to 2026-11-18. Effort: 8 h (estimate).
+,Product Backlog Item,Stock ledger as the only way stock changes,,Done,GI; Foundation,2026-11-18,2026-11-20,,,,32,"Every stock change is a ledger entry; a nightly check confirms stock equals the sum of its ledger. Delivered 2026-11-18. Effort: 32 h in total (estimate, sum of its tasks)."
+,Task,,"Schema migrations and reference data (sizes, colors, garment types, locations)",Done,GI; Foundation,2026-11-18,2026-11-18,8,8,0,,Done 2026-11-18. Effort: 8 h (estimate).
+,Task,,"Ledger-based stock updates for deliveries, issues, counts and corrections",Done,GI; Foundation,2026-11-18,2026-11-18,16,16,0,,Done 2026-11-18. Effort: 16 h (estimate).
+,Task,,Nightly ledger check (stock = sum of ledger),Done,GI; Foundation,2026-11-18,2026-11-18,4,4,0,,Done 2026-11-18. Effort: 4 h (estimate).
+,Task,,"Garment units: gowns and hoods in pieces, boots in pairs",Done,GI; Foundation,2026-11-20,2026-11-20,4,4,0,,Done 2026-11-20. Effort: 4 h (estimate).
+,Product Backlog Item,Python backend and a web page without a build step,,Done,GI; Foundation,2026-11-19,2026-11-19,,,,74,"Company CI builds from a Python base image, so no Node.js anywhere: backend rewritten in Python (FastAPI, SQLAlchemy Core, PyMySQL); web page in plain HTML, CSS and JavaScript modules. API and screens unchanged. Delivered 2026-11-19. Effort: 74 h in total (estimate, sum of its tasks)."
+,Task,,Rewrite the backend in Python (FastAPI),Done,GI; Foundation,2026-11-19,2026-11-19,32,32,0,,Done 2026-11-19. Effort: 32 h (estimate).
+,Task,,"Rewrite the web page as plain HTML/CSS/JS (no React, no build step)",Done,GI; Foundation,2026-11-19,2026-11-19,32,32,0,,Done 2026-11-19. Effort: 32 h (estimate).
+,Task,,Port the backend tests to pytest,Done,GI; Foundation,2026-11-19,2026-11-19,6,6,0,,Done 2026-11-19. Effort: 6 h (estimate).
+,Task,,Check every screen against the previous version (laptop and phone),Done,GI; Foundation,2026-11-19,2026-11-19,4,4,0,,Done 2026-11-19. Effort: 4 h (estimate).
+,Product Backlog Item,Database set-up and migrations,,Done,GI; Foundation,2026-11-19,2026-11-24,,,,12,"Migrations run by themselves at start-up under a database lock. Base schema consolidated into 001_schema.sql and 002_reference_data.sql (drop and re-create, 2026-11-23 and 2026-11-24); an older database is refused at start-up with a clear message. Later migrations 003-007 need no drop. Effort: 12 h in total (estimate, sum of its tasks)."
+,Task,,Automatic migrations under a MariaDB lock,Done,GI; Foundation,2026-11-19,2026-11-19,4,4,0,,Done 2026-11-19. Effort: 4 h (estimate).
+,Task,,Consolidate the schema into two base files,Done,GI; Foundation,2026-11-23,2026-11-24,4,4,0,,Done 2026-11-23 to 2026-11-24. Effort: 4 h (estimate).
+,Task,,Refuse a database set up by an older GI version,Done,GI; Foundation,2026-11-23,2026-11-23,3,3,0,,Done 2026-11-23. Effort: 3 h (estimate).
+,Task,,Document the drop / re-create steps for the owner,Done,GI; Foundation,2026-11-23,2026-11-24,1,1,0,,Done 2026-11-23 to 2026-11-24. Effort: 1 h (estimate).
+,Product Backlog Item,"One Docker image on the company Kubernetes, deployed by Azure DevOps",,Done,GI; Deployment,2026-11-19,2026-11-19,,,,44,"GI ships as one image (API + web page) built from the root Dockerfile on the company Python base image, deployed by deploy/azure-pipelines.yml to the company Kubernetes with the on-premise MariaDB. Passwords only in secret pipeline variables -> Secret gi-secrets. Delivered 2026-11-19. Effort: 44 h in total (estimate, sum of its tasks)."
+,Task,,"Dockerfile on the company Python base image (PYTHON_IMAGE, PIP_INDEX_URL, proxy, company CA)",Done,GI; Deployment,2026-11-19,2026-11-19,6,6,0,,Done 2026-11-19. Effort: 6 h (estimate).
+,Task,,Azure pipeline: build and push in two steps (Docker@2),Done,GI; Deployment,2026-11-19,2026-11-19,4,4,0,,Done 2026-11-19. Effort: 4 h (estimate).
+,Task,,"Kubernetes manifests, ConfigMap and Secret gi-secrets from secret variables",Done,GI; Deployment,2026-11-19,2026-11-19,6,6,0,,Done 2026-11-19. Effort: 6 h (estimate).
+,Task,,"Port 8000 and user 1000, read-only filesystem (company Kubernetes / Istio)",Done,GI; Deployment,2026-11-19,2026-11-19,2,2,0,,Done 2026-11-19. Effort: 2 h (estimate).
+,Task,,"Two replicas: import and migrations under a MariaDB lock, clean shutdown",Done,GI; Deployment,2026-11-19,2026-11-19,8,8,0,,Done 2026-11-19. Effort: 8 h (estimate).
+,Task,,"Start without MariaDB: liveness OK, readiness 503 with the reason, retry in the background",Done,GI; Deployment,2026-11-19,2026-11-19,4,4,0,,Done 2026-11-19. Effort: 4 h (estimate).
+,Task,,"Docker Compose for the test environment, with backup script",Done,GI; Deployment,2026-11-19,2026-11-19,6,6,0,,Done 2026-11-19. Effort: 6 h (estimate).
+,Task,,Deployment SOP and Kubernetes deployment guide,Done,GI; Deployment,2026-11-19,2026-11-19,8,8,0,,Done 2026-11-19. Effort: 8 h (estimate).
+,Product Backlog Item,CI: frontend checks before the image build,,Done,GI; Deployment,2026-11-30,2026-11-30,,,,5,"A Test stage in deploy/azure-pipelines.yml runs the frontend checks (Node.js 22 via NodeTool@0); if one fails the image is not built or deployed. Results in the run's Tests tab. Delivered 2026-11-30. Effort: 5 h in total (estimate, sum of its tasks)."
+,Task,,Add the Test stage before Build,Done,GI; Deployment,2026-11-30,2026-11-30,3,3,0,,Done 2026-11-30. Effort: 3 h (estimate).
+,Task,,Publish the test results to the Tests tab,Done,GI; Deployment,2026-11-30,2026-11-30,1,1,0,,Done 2026-11-30. Effort: 1 h (estimate).
+,Task,,Document what to do when agents cannot reach nodejs.org,Done,GI; Deployment,2026-11-30,2026-11-30,1,1,0,,Done 2026-11-30. Effort: 1 h (estimate).
+,Product Backlog Item,Online demo on GitHub Pages,,Done,GI; Deployment,2026-11-18,2026-12-02,,,,12,"The real web page in read-only demo mode with recorded responses, at https://hltsai9.github.io/GI/. The user can be switched to see each role. Effort: 12 h in total (estimate, sum of its tasks)."
+,Task,,Pages workflow and recorded demo data (frontend/demo-data),Done,GI; Deployment,2026-11-18,2026-11-19,4,4,0,,Done 2026-11-18 to 2026-11-19. Effort: 4 h (estimate).
+,Task,,"Demo mode: read-only, refuses every change",Done,GI; Deployment,2026-11-19,2026-11-19,3,3,0,,Done 2026-11-19. Effort: 3 h (estimate).
+,Task,,Choose the user in the demo (Settings > This device),Done,GI; Deployment,2026-11-20,2026-11-20,2,2,0,,Done 2026-11-20. Effort: 2 h (estimate).
+,Task,,Fix: demo stopped updating (script check parses .mjs copies),Done,GI; Deployment,2026-11-30,2026-11-30,2,2,0,,Done 2026-11-30. Effort: 2 h (estimate).
+,Task,,Publish the user-flows page at /flows/,Done,GI; Deployment,2026-12-02,2026-12-02,1,1,0,,Done 2026-12-02. Effort: 1 h (estimate).
+,Product Backlog Item,Receive a delivery (floor staff),,Done,GI; Receive,2026-11-18,2026-11-30,,,,34,"Floor staff type what came off the truck and post it; stock goes up at once. Size x color grid with every size and color in a fixed place, pinned garment / location / color header, Enter moves to the next box. A retry never double-posts. Page title ""Off truck"". Effort: 34 h in total (estimate, sum of its tasks)."
+,Task,,"Post a delivery (idempotency key, never double-posted)",Done,GI; Receive,2026-11-18,2026-11-18,8,8,0,,Done 2026-11-18. Effort: 8 h (estimate).
+,Task,,Size x color grid entry with Enter to the next box,Done,GI; Receive,2026-11-24,2026-11-24,12,12,0,,Done 2026-11-24. Effort: 12 h (estimate).
+,Task,,Fixed positions for every size and color; pinned header while scrolling,Done,GI; Receive,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,"Draft kept when switching garment, location or mode, and across a reload",Done,GI; Receive,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,Totals per unit and a button per garment / location already typed,Done,GI; Receive,2026-11-20,2026-11-24,4,4,0,,Done 2026-11-20 to 2026-11-24. Effort: 4 h (estimate).
+,Task,,Tapping a box selects its number so typing replaces it,Done,GI; Receive,2026-11-30,2026-11-30,2,2,0,,Done 2026-11-30. Effort: 2 h (estimate).
+,Product Backlog Item,Fix or void a past delivery (Receive > History),,Done,GI; Receive,2026-11-18,2026-12-02,,,,24,"Open a delivery, type the right quantities (changes listed as ""10 -> 12, +2"" with the stock effect), one Save correction (HIS-02, HIS-03). Void takes the whole delivery out of stock. Admin can delete a test delivery completely. Effort: 24 h in total (estimate, sum of its tasks)."
+,Task,,Correct a delivery (difference only) and void it,Done,GI; Receive,2026-11-18,2026-11-18,8,8,0,,Done 2026-11-18. Effort: 8 h (estimate).
+,Task,,Type quantities instead of -/+; list the changes; one Save correction,Done,GI; Receive,2026-12-02,2026-12-02,6,6,0,,Done 2026-12-02. Effort: 6 h (estimate).
+,Task,,Confirmation in the app's own panel (browser confirm() blocked on some phones),Done,GI; Receive,2026-11-30,2026-11-30,4,4,0,,Done 2026-11-30. Effort: 4 h (estimate).
+,Task,,"Admin: delete a test delivery and recalculate stock (audited, migration 005)",Done,GI; Receive,2026-11-30,2026-11-30,6,6,0,,Done 2026-11-30. Effort: 6 h (estimate).
+,Product Backlog Item,"Site option: ""One line at a time"" (admin)",,Done,GI; Receive,2026-12-02,2026-12-02,,,,10,"Settings > Options (admin only) has a switch for line-by-line entry in Receive > New delivery. Off by default: only the size x color grid. Stored in app_option (migration 007), every change audited (RCV-09). Effort: 10 h in total (estimate, sum of its tasks)."
+,Task,,Table app_option (migration 007) and audit of changes,Done,GI; Receive,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Task,,"PUT /api/options, admin only",Done,GI; Receive,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Task,,Settings > Options section with the switch,Done,GI; Receive,2026-12-02,2026-12-02,3,3,0,,Done 2026-12-02. Effort: 3 h (estimate).
+,Task,,Hide the Entry choice in Receive when the option is off,Done,GI; Receive,2026-12-02,2026-12-02,1,1,0,,Done 2026-12-02. Effort: 1 h (estimate).
+,Task,,"Tests: off by default, admin only",Done,GI; Receive,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Product Backlog Item,Stock summary per location,,Done,GI; Stock,2026-11-20,2026-11-30,,,,16,"Stock > Summary shows P1 and P2 per garment, each with today's in and out, plus the unregistered count; no total and no days of cover (STK-01). Reorder lists items below minimum, most urgent first. Numbers refresh every minute. Effort: 16 h in total (estimate, sum of its tasks)."
+,Task,,P1 / P2 side by side with today's in (blue) and out (pink),Done,GI; Stock,2026-11-20,2026-11-30,6,6,0,,Done 2026-11-20 to 2026-11-30. Effort: 6 h (estimate).
+,Task,,Remove the total and the days-of-cover estimate (STK-01),Done,GI; Stock,2026-11-30,2026-11-30,1,1,0,,Done 2026-11-30. Effort: 1 h (estimate).
+,Task,,"Reorder table with column titles, most urgent first",Done,GI; Stock,2026-11-20,2026-11-20,3,3,0,,Done 2026-11-20. Effort: 3 h (estimate).
+,Task,,Unregistered count per location and the warning,Done,GI; Stock,2026-11-20,2026-11-20,2,2,0,,Done 2026-11-20. Effort: 2 h (estimate).
+,Task,,"Refresh the numbers on screen every minute; Summary ""out"" matches the Daily grid",Done,GI; Stock,2026-11-30,2026-11-30,4,4,0,,Done 2026-11-30. Effort: 4 h (estimate).
+,Product Backlog Item,Stock grid and minimums,,Done,GI; Stock,2026-11-24,2026-12-02,,,,23,"Stock > Grid by size and color with below / close-to-minimum marks. Minimums are typed: one item in its sheet, or many at once in Minimums mode, saved in one request and one transaction (PUT /api/stock/minimums; GRD-03, GRD-07). Effort: 23 h in total (estimate, sum of its tasks)."
+,Task,,"Hide empty sizes and colors, with ""Show all""",Done,GI; Stock,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,Full column names; marks for below and close to minimum,Done,GI; Stock,2026-11-24,2026-11-24,3,3,0,,Done 2026-11-24. Effort: 3 h (estimate).
+,Task,,Item details in a bottom sheet on phones,Done,GI; Stock,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,Type a minimum in the sheet with one Save,Done,GI; Stock,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Task,,"Minimums mode: type many, changes listed, one bulk save (all or nothing, audited)",Done,GI; Stock,2026-12-02,2026-12-02,10,10,0,,Done 2026-12-02. Effort: 10 h (estimate).
+,Product Backlog Item,Trends over time and breakdown,,Done,GI; Trends,2026-11-19,2026-11-20,,,,19,"Stock, deliveries and issues over 7 / 14 / 30 / 90 days, P1 and P2 shown separately in every chart, with an instant hover read-out. Delivered per day in Breakdown; issued bars in pink. Effort: 19 h in total (estimate, sum of its tasks)."
+,Task,,Charts with instant hover / tap read-out,Done,GI; Trends,2026-11-19,2026-11-19,6,6,0,,Done 2026-11-19. Effort: 6 h (estimate).
+,Task,,P1 and P2 in every chart (byLocation in the API),Done,GI; Trends,2026-11-20,2026-11-20,8,8,0,,Done 2026-11-20. Effort: 8 h (estimate).
+,Task,,Move Delivered to Breakdown; issued charts in pink,Done,GI; Trends,2026-11-20,2026-11-20,3,3,0,,Done 2026-11-20. Effort: 3 h (estimate).
+,Task,,Same spacing under the title on every page,Done,GI; Trends,2026-11-20,2026-11-20,2,2,0,,Done 2026-11-20. Effort: 2 h (estimate).
+,Product Backlog Item,Trends daily grid,,Done,GI; Trends,2026-11-20,2026-11-30,,,,13,"For one garment and location: delivered (+) and issued (-) per size and color on one day, with totals; day navigation and Today. Totals name the location and include hidden sizes and colors. Effort: 13 h in total (estimate, sum of its tasks)."
+,Task,,API: /api/stock/grid with day or days adds delivered and issued,Done,GI; Trends,2026-11-20,2026-11-20,4,4,0,,Done 2026-11-20. Effort: 4 h (estimate).
+,Task,,"Daily grid view with previous / next day, date field and Today",Done,GI; Trends,2026-11-20,2026-11-20,6,6,0,,Done 2026-11-20. Effort: 6 h (estimate).
+,Task,,"Totals per location, including sizes and colors hidden in Settings",Done,GI; Trends,2026-11-30,2026-11-30,3,3,0,,Done 2026-11-30. Effort: 3 h (estimate).
+,Product Backlog Item,Starting count and full count (admin only),,Done,GI; Counts,2026-11-18,2026-12-02,,,,22,"The starting count with an as-of time sets stock at go-live; later deliveries are kept and later issues applied. A full spot check resets the Unregistered count. Only an admin can use Settings > Full count (DQ-06, ADJ-05); the server refuses everyone else. Effort: 22 h in total (estimate, sum of its tasks)."
+,Task,,Starting count with an as-of cut-off,Done,GI; Counts,2026-11-18,2026-11-18,8,8,0,,Done 2026-11-18. Effort: 8 h (estimate).
+,Task,,Full spot check clears the location's Unregistered count,Done,GI; Counts,2026-11-18,2026-11-18,3,3,0,,Done 2026-11-18. Effort: 3 h (estimate).
+,Task,,Full count restricted to admin in the UI and on the server,Done,GI; Counts,2026-12-02,2026-12-02,4,4,0,,Done 2026-12-02. Effort: 4 h (estimate).
+,Task,,Admin: reset a location's starting count (audited),Done,GI; Counts,2026-11-30,2026-11-30,5,5,0,,Done 2026-11-30. Effort: 5 h (estimate).
+,Task,,Fix: full count could not be saved on phones (app confirmation panel),Done,GI; Counts,2026-11-30,2026-11-30,2,2,0,,Done 2026-11-30. Effort: 2 h (estimate).
+,Product Backlog Item,Correct stock as a grid,,Done,GI; Counts,2026-11-24,2026-12-01,,,,15,"Settings > Correct stock: choose garment and location, GI's number in grey in each box, type only what differs, changes listed, one reason for all, one confirmed save (ADJ-02). Never changes the Unregistered count. Effort: 15 h in total (estimate, sum of its tasks)."
+,Task,,Grid with GI's number as a placeholder; changed boxes marked,Done,GI; Counts,2026-12-01,2026-12-01,6,6,0,,Done 2026-12-01. Effort: 6 h (estimate).
+,Task,,"Changes list with remove, across garments and locations",Done,GI; Counts,2026-12-01,2026-12-01,4,4,0,,Done 2026-12-01. Effort: 4 h (estimate).
+,Task,,One reason (note for Other) and one confirmed save,Done,GI; Counts,2026-12-01,2026-12-01,3,3,0,,Done 2026-12-01. Effort: 3 h (estimate).
+,Task,,"Recent corrections: latest 5 with Show more, starting counts left out",Done,GI; Counts,2026-11-24,2026-11-24,2,2,0,,Done 2026-11-24. Effort: 2 h (estimate).
+,Product Backlog Item,Issue import from Oracle,,Done,GI; Import,2026-11-18,2026-11-23,,,,40,"Issues come from the Oracle issue table (STATE = EMPLOYEE GOWN ISSUE). INSERT_TIME is Phoenix time; RECTIME is not used. Each run reads from the newest scan minus 24 h (ORA-03); each scan counts once (ORA-02); a daily 3-day sweep alerts on late records. Mock source for testing. Effort: 40 h in total (estimate, sum of its tasks)."
+,Task,,Oracle source and a mock generator (same data on every replica),Done,GI; Import,2026-11-18,2026-11-19,16,16,0,,Done 2026-11-18 to 2026-11-19. Effort: 16 h (estimate).
+,Task,,Read from the newest scan minus ORACLE_LOOKBACK_HOURS (ORA-03),Done,GI; Import,2026-11-23,2026-11-23,8,8,0,,Done 2026-11-23. Effort: 8 h (estimate).
+,Task,,Daily 3-day sweep with an alert for late records,Done,GI; Import,2026-11-18,2026-11-18,4,4,0,,Done 2026-11-18. Effort: 4 h (estimate).
+,Task,,Time check: flag scan times in the future (ORA-13),Done,GI; Import,2026-11-18,2026-11-23,2,2,0,,Done 2026-11-18 to 2026-11-23. Effort: 2 h (estimate).
+,Task,,Each scan once (barcode + INSERT_TIME); trim padding spaces from barcodes,Done,GI; Import,2026-11-18,2026-11-20,4,4,0,,Done 2026-11-18 to 2026-11-20. Effort: 4 h (estimate).
+,Task,,Unmapped values held until mapped; GOWN / OTHER / OTHER to the unregistered bucket,Done,GI; Import,2026-11-18,2026-11-18,6,6,0,,Done 2026-11-18. Effort: 6 h (estimate).
+,Product Backlog Item,Upload an Oracle export (CSV) in Settings > Import,,Done,GI; Import,2026-11-20,2026-11-24,,,,31,"Until Oracle is reachable, an admin uploads the issue export. The whole file is checked first; rows already in GI are skipped; the import runs in the background with progress. ISSUE_SOURCE=csv. Effort: 31 h in total (estimate, sum of its tasks)."
+,Task,,Upload with a check of the whole file first (problem lines listed),Done,GI; Import,2026-11-20,2026-11-20,8,8,0,,Done 2026-11-20. Effort: 8 h (estimate).
+,Task,,Background import with progress saved every 500 rows,Done,GI; Import,2026-11-20,2026-11-20,8,8,0,,Done 2026-11-20. Effort: 8 h (estimate).
+,Task,,Skip rows already in GI; overlapping files are safe,Done,GI; Import,2026-11-20,2026-11-20,3,3,0,,Done 2026-11-20. Effort: 3 h (estimate).
+,Task,,Accept Oracle date formats with seconds,Done,GI; Import,2026-11-20,2026-11-20,3,3,0,,Done 2026-11-20. Effort: 3 h (estimate).
+,Task,,Refuse barcodes damaged by Excel (scientific notation with a sign); accept real ones like 996000027999E030,Done,GI; Import,2026-11-20,2026-11-24,3,3,0,,Done 2026-11-20 to 2026-11-24. Effort: 3 h (estimate).
+,Task,,"Keep barcodes exact: spaces, quotes, case (migration 005)",Done,GI; Import,2026-11-20,2026-11-20,6,6,0,,Done 2026-11-20. Effort: 6 h (estimate).
+,Product Backlog Item,Barcode master,,Done,GI; Import,2026-11-24,2026-11-25,,,,35,"GI keeps the latest row per barcode (ORA-14) and uses it to decide repeated scans (ORA-15) and fill empty values; scans it cannot decide wait. Large files are saved in the background in batches; the daily Oracle read takes only new rows. Effort: 35 h in total (estimate, sum of its tasks)."
+,Task,,Latest row per barcode; ties not used and listed; rows without RECTIME count as oldest,Done,GI; Import,2026-11-24,2026-11-25,8,8,0,,Done 2026-11-24 to 2026-11-25. Effort: 8 h (estimate).
+,Task,,Decide repeated scans and fill empty type / color / size,Done,GI; Import,2026-11-24,2026-11-24,10,10,0,,Done 2026-11-24. Effort: 10 h (estimate).
+,Task,,"""Waiting for the barcode master"" list, re-decided after every upload",Done,GI; Import,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,"Upload in the background, 2,000 rows per batch, with progress (238,000 rows tested)",Done,GI; Import,2026-11-24,2026-11-24,8,8,0,,Done 2026-11-24. Effort: 8 h (estimate).
+,Task,,Daily read of only new rows (BARCODE_MASTER_LOOKBACK_HOURS); Read from Oracle now,Done,GI; Import,2026-11-24,2026-11-24,4,4,0,,Done 2026-11-24. Effort: 4 h (estimate).
+,Task,,Setting renamed to ORACLE_BARCODE_MASTER_TABLE,Done,GI; Import,2026-11-24,2026-11-24,1,1,0,,Done 2026-11-24. Effort: 1 h (estimate).
+,Product Backlog Item,Oracle value mapping and reference values,,Done,GI; Import,2026-11-18,2026-11-25,,,,16,"Settings > Oracle values maps each Oracle value to GI's; held rows are released when all four values are mapped. Values are compared without case or surrounding spaces. New sizes and colors added. Effort: 16 h in total (estimate, sum of its tasks)."
+,Task,,Map values; clear result message under the row,Done,GI; Import,2026-11-18,2026-11-20,6,6,0,,Done 2026-11-18 to 2026-11-20. Effort: 6 h (estimate).
+,Task,,"Treat ""White"" and ""WHITE"" as the same (migration 004 clean-up)",Done,GI; Import,2026-11-25,2026-11-25,6,6,0,,Done 2026-11-25. Effort: 6 h (estimate).
+,Task,,Locations named P1 and P2,Done,GI; Import,2026-11-20,2026-11-24,2,2,0,,Done 2026-11-20 to 2026-11-24. Effort: 2 h (estimate).
+,Task,,"New sizes and colors: Grey, XSM, 5XLG-7XLG, UNI, ESD",Done,GI; Import,2026-11-20,2026-11-24,2,2,0,,Done 2026-11-20 to 2026-11-24. Effort: 2 h (estimate).
+,Product Backlog Item,Data quality: unregistered barcodes,,Done,GI; Data quality,2026-11-18,2026-11-30,,,,19,"Settings > Data quality lists garments issued with unregistered barcodes per day; a barcode can be left out (and counted again). Downloads are Excel files that keep all 16 digits. Effort: 19 h in total (estimate, sum of its tasks)."
+,Task,,"Unregistered barcodes per day, top 200 with Find a barcode",Done,GI; Data quality,2026-11-18,2026-11-23,6,6,0,,Done 2026-11-18 to 2026-11-23. Effort: 6 h (estimate).
+,Task,,Leave out / Count again per barcode (table excluded_barcode),Done,GI; Data quality,2026-11-20,2026-11-20,6,6,0,,Done 2026-11-20. Effort: 6 h (estimate).
+,Task,,Excel downloads with barcodes as text cells,Done,GI; Data quality,2026-11-30,2026-11-30,6,6,0,,Done 2026-11-30. Effort: 6 h (estimate).
+,Task,,Locations shown as P1 / P2,Done,GI; Data quality,2026-11-24,2026-11-24,1,1,0,,Done 2026-11-24. Effort: 1 h (estimate).
+,Product Backlog Item,Data quality: conflicting values and barcode master disagreements,,Done,GI; Data quality,2026-11-20,2026-11-30,,,,14,"Reports barcodes counted with different values, same-scan rows that were not counted, and barcode master rows that disagree. History is kept; decided repeated scans are no longer listed. Effort: 14 h in total (estimate, sum of its tasks)."
+,Task,,Record same-scan rows with other values (issue_import_conflict) and alert,Done,GI; Data quality,2026-11-20,2026-11-20,5,5,0,,Done 2026-11-20. Effort: 5 h (estimate).
+,Task,,Conflicting values: count and download only,Done,GI; Data quality,2026-11-30,2026-11-30,2,2,0,,Done 2026-11-30. Effort: 2 h (estimate).
+,Task,,Leave out repeated scans the barcode master decided,Done,GI; Data quality,2026-11-30,2026-11-30,3,3,0,,Done 2026-11-30. Effort: 3 h (estimate).
+,Task,,"""Barcode master: rows that disagree"" list with download",Done,GI; Data quality,2026-11-25,2026-11-25,4,4,0,,Done 2026-11-25. Effort: 4 h (estimate).
+,Product Backlog Item,Performance with a large issue history,,Done,GI; Data quality,2026-11-23,2026-12-01,,,,18,"Measured on a test database of about six months (180,000 issues): Data quality page 260 ms -> 150 ms; earlier, one week of issues 282 ms -> 74 ms. Effort: 18 h in total (estimate, sum of its tasks)."
+,Task,,Indexes for day and barcode lookups,Done,GI; Data quality,2026-11-23,2026-11-23,4,4,0,,Done 2026-11-23. Effort: 4 h (estimate).
+,Task,,"Data quality: only the top 200 barcodes, search on the server",Done,GI; Data quality,2026-11-23,2026-11-23,4,4,0,,Done 2026-11-23. Effort: 4 h (estimate).
+,Task,,Fetch all script files at once (first load 1.0 s -> 0.5 s),Done,GI; Data quality,2026-11-23,2026-11-23,2,2,0,,Done 2026-11-23. Effort: 2 h (estimate).
+,Task,,Server-Timing header and slow-request log,Done,GI; Data quality,2026-11-23,2026-11-23,2,2,0,,Done 2026-11-23. Effort: 2 h (estimate).
+,Task,,Data quality step 1: indexes and a stored flag (migration 006),Done,GI; Data quality,2026-12-01,2026-12-01,6,6,0,,Done 2026-12-01. Effort: 6 h (estimate).
+,Product Backlog Item,Roles and the admin passcode,,Done,GI; Roles,2026-11-20,2026-11-24,,,,12,"Settings sections shown by role and checked on the server: floor staff, cleanroom lead, viewer, admin. Admin needs a passcode (secret GI_ADMIN_PASSCODE), unlocked for 12 hours per device. Effort: 12 h in total (estimate, sum of its tasks)."
+,Task,,"Settings sections by role, same rules on the server",Done,GI; Roles,2026-11-20,2026-11-20,4,4,0,,Done 2026-11-20. Effort: 4 h (estimate).
+,Task,,Admin passcode lock (12 h per device),Done,GI; Roles,2026-11-20,2026-11-20,5,5,0,,Done 2026-11-20. Effort: 5 h (estimate).
+,Task,,Fix: the passcode could not be typed,Done,GI; Roles,2026-11-20,2026-11-20,2,2,0,,Done 2026-11-20. Effort: 2 h (estimate).
+,Task,,"Opening tab per role (floor staff on Receive, others on Stock)",Done,GI; Roles,2026-11-24,2026-11-24,1,1,0,,Done 2026-11-24. Effort: 1 h (estimate).
+,Product Backlog Item,Phone layout (UX plan phase 1) and look and feel,,Done,GI; UX,2026-11-19,2026-12-02,,,,29,"Restyled to the mockups (Broadsheet). Phone review and plan (docs/UX_PLAN.md); phase 1 done 2026-11-24. Bottom tab bar on phones (approved change from the mockup). One number size in every grid (15px semibold), with iPhone tap zoom stopped. Effort: 29 h in total (estimate, sum of its tasks)."
+,Task,,Restyle to the mockups with the Broadsheet stylesheet,Done,GI; UX,2026-11-19,2026-11-19,12,12,0,,Done 2026-11-19. Effort: 12 h (estimate).
+,Task,,Phone UX review and 4-phase plan,Done,GI; UX,2026-11-24,2026-11-24,6,6,0,,Done 2026-11-24. Effort: 6 h (estimate).
+,Task,,Bottom tab bar on phones,Done,GI; UX,2026-11-24,2026-11-24,3,3,0,,Done 2026-11-24. Effort: 3 h (estimate).
+,Task,,Readable small text; long help folded; wide tables as cards on phones,Done,GI; UX,2026-11-24,2026-11-24,6,6,0,,Done 2026-11-24. Effort: 6 h (estimate).
+,Task,,One number size in every grid; no iPhone zoom on tap (maximum-scale=1 on iOS),Done,GI; UX,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Product Backlog Item,User guide and getting-started page,,Done,GI; Docs,2026-11-24,2026-12-02,,,,17,"docs/USER_GUIDE.md for the people using GI (by role, How to start in go-live order), a shared getting-started page, README, and scan-state diagrams. Effort: 17 h in total (estimate, sum of its tasks)."
+,Task,,User guide by role,Done,GI; Docs,2026-11-30,2026-11-30,6,6,0,,Done 2026-11-30. Effort: 6 h (estimate).
+,Task,,"""How to start"" in go-live order",Done,GI; Docs,2026-11-30,2026-11-30,3,3,0,,Done 2026-11-30. Effort: 3 h (estimate).
+,Task,,Shared getting-started page,Done,GI; Docs,2026-11-30,2026-12-02,4,4,0,,Done 2026-11-30 to 2026-12-02. Effort: 4 h (estimate).
+,Task,,Scan-state diagrams (docs/SCAN_STATES.md),Done,GI; Docs,2026-11-24,2026-11-24,2,2,0,,Done 2026-11-24. Effort: 2 h (estimate).
+,Task,,README brought up to date,Done,GI; Docs,2026-11-24,2026-11-24,2,2,0,,Done 2026-11-24. Effort: 2 h (estimate).
+,Product Backlog Item,User flows prototype,,Committed,GI; Docs,2026-12-02,,,,,26,"design/flows: 15 short flows, each one job with its purpose, played on real phone screenshots in a centred phone. Screens captured from the running app by design/flows/capture.js. Shipped in the GI image at /flows/ and on the demo site. Effort: 26 h in total (estimate, sum of its tasks)."
+,Task,,Capture script taking real screenshots with the demo data,Done,GI; Docs,2026-12-02,2026-12-02,8,8,0,,Done 2026-12-02. Effort: 8 h (estimate).
+,Task,,Flow page with app map and phone viewer; every tap is a step,Done,GI; Docs,2026-12-02,2026-12-02,8,8,0,,Done 2026-12-02. Effort: 8 h (estimate).
+,Task,,Phone opens in the middle over the dimmed page,Done,GI; Docs,2026-12-02,2026-12-02,3,3,0,,Done 2026-12-02. Effort: 3 h (estimate).
+,Task,,"List of 15 flows, each with its purpose",Done,GI; Docs,2026-12-02,2026-12-02,4,4,0,,Done 2026-12-02. Effort: 4 h (estimate).
+,Task,,Ship the page in the image at /flows/ (server serves folder pages),Done,GI; Docs,2026-12-02,2026-12-02,2,2,0,,Done 2026-12-02. Effort: 2 h (estimate).
+,Task,,Check the first company pipeline build serves /flows/,To Do,GI; Docs,,,1,0,1,,Not started. Effort: 1 h (estimate).
+,Product Backlog Item,Data quality step 2: per-barcode summary table,,New,GI; Data quality,,,,,,14,"The conflicting-values count still groups all issues (about 60 ms at six months, roughly double after a year). A per-barcode summary table removes that. Effort: 14 h in total (estimate, sum of its tasks)."
+,Task,,Design the per-barcode summary table and how it is kept up to date,To Do,GI; Data quality,,,4,0,4,,Not started. Effort: 4 h (estimate).
+,Task,,Migration and back-fill,To Do,GI; Data quality,,,6,0,6,,Not started. Effort: 6 h (estimate).
+,Task,,Switch the Data quality queries to it and measure,To Do,GI; Data quality,,,4,0,4,,Not started. Effort: 4 h (estimate).
+,Product Backlog Item,Backend tests in the company pipeline,,New,GI; Deployment,,,,,,7,"The backend tests (about 8 s) need a throwaway MariaDB next to them, and one test needs changing to run without MariaDB's root user. Effort: 7 h in total (estimate, sum of its tasks)."
+,Task,,Throwaway MariaDB service in the Test stage,To Do,GI; Deployment,,,4,0,4,,Not started. Effort: 4 h (estimate).
+,Task,,Change the test that needs the MariaDB root user,To Do,GI; Deployment,,,2,0,2,,Not started. Effort: 2 h (estimate).
+,Task,,Publish the backend results to the Tests tab,To Do,GI; Deployment,,,1,0,1,,Not started. Effort: 1 h (estimate).
+,Product Backlog Item,UX plan phase 2: faster deliveries (remaining items),,New,GI; Receive,,,,,,18,"Not built yet from phase 2 of docs/UX_PLAN.md. Effort: 18 h in total (estimate, sum of its tasks)."
+,Task,,2.2 Usual sizes and colors first,To Do,GI; Receive,,,8,0,8,,Not started. Effort: 8 h (estimate).
+,Task,,2.3 Review screen before posting,To Do,GI; Receive,,,6,0,6,,Not started. Effort: 6 h (estimate).
+,Task,,"2.4 ""My location"" per phone",To Do,GI; Receive,,,4,0,4,,Not started. Effort: 4 h (estimate).
+,Product Backlog Item,Oracle indexes (questions for the DBA),,New,GI; Import,,,,,,2,"Open questions in docs/TODO.md: index on (STATE, INSERT_TIME) in the issue table (ORA-10), and on RECTIME in the barcode master (ORA-14). Effort: 2 h in total (estimate, sum of its tasks)."
+,Task,,"Ask the DBA about an index on (STATE, INSERT_TIME)",To Do,GI; Import,,,1,0,1,,Not started. Effort: 1 h (estimate).
+,Task,,Ask the DBA about an index on RECTIME in the barcode master,To Do,GI; Import,,,1,0,1,,Not started. Effort: 1 h (estimate).
