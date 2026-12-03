@@ -1,6 +1,6 @@
 # GI backlog for Azure Boards
 
-Built from [RELEASE_NOTES.md](../RELEASE_NOTES.md) on 2026-12-03: **31 Product Backlog Items** and **139 Tasks**. Done work is marked Done; work the release notes name as not built yet is New / To Do.
+Built from [RELEASE_NOTES.md](../RELEASE_NOTES.md) on 2026-12-02: **31 Product Backlog Items** and **139 Tasks**. Done work is marked Done; work the release notes name as not built yet is New / To Do.
 
 Import: Azure Boards > Work items > Import Work Items > choose `azure-backlog.csv`. Each Task row sits under the PBI above it (Title 1 = PBI, Title 2 = Task). Tags: `GI` plus the area.
 
