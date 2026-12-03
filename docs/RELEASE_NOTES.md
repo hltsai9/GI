@@ -5,6 +5,15 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-03
+
+### Backlog for Azure Boards
+- **Asked:** a list of Product Backlog Items and Tasks, based on these release notes, to add to the company's Azure backlog.
+- **Made:** [docs/backlog/azure-backlog.csv](./backlog/azure-backlog.csv), ready for *Boards › Work items › Import Work Items*, and the same list to read in [docs/backlog/BACKLOG.md](./backlog/BACKLOG.md).
+  - **31 PBIs with 139 Tasks**, grouped by area tags (Foundation, Deployment, Receive, Stock, Trends, Counts, Import, Data quality, Roles, UX, Docs). Each Task is a child of its PBI.
+  - Work already delivered is **Done**. Work the notes name as not built yet is **New / To Do**: Data quality step 2, backend tests in the company pipeline, UX plan phase 2 (2.2–2.4), the Oracle index questions for the DBA, and checking that the first company build serves `/flows/`.
+  - Earlier designs that were later replaced (Node.js backend, nginx, RECTIME bookmarks) are folded into the PBI that replaced them, not listed separately.
+
 ## 2026-12-02
 
 ### Receive › History: type the right quantity
