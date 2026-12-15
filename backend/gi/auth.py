@@ -14,10 +14,11 @@ from .db import connect, one
 
 
 class HttpError(Exception):
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, extra: dict | None = None):
         super().__init__(message)
         self.status = status
         self.message = message
+        self.extra = extra or {}  # more fields for the JSON answer, e.g. what a confirmation has to show
 
 
 @dataclass

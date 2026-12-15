@@ -1,1 +1,1 @@
-{"id":243,"on_hand":0,"min_qty":null,"garment":"Boots","color":"Black","size":"4XLG","location":"P1","status":"not_stocked","issuedToday":0,"lastDelivery":null}
+{"id":243,"on_hand":4,"min_qty":2,"garment":"Boots","color":"Other","size":"MED","location":"P1","status":"plenty","issuedToday":0,"lastDelivery":{"at":"2026-12-10T13:40:00.000Z","qty":5}}

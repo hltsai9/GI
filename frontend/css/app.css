@@ -128,3 +128,9 @@ details.help[open] summary { margin-bottom: 4px; }
 [data-device="laptop"] .save-bar { margin: 0; padding: 12px 0; bottom: -40px; }
 .min-cell::placeholder,
 .correct-cell::placeholder { color: var(--color-neutral-500); font-weight: 400; opacity: 1; }
+
+/* Receive: "Received now / Earlier" and the past time (RCV-08). */
+.when { display: flex; flex-direction: column; gap: 8px; }
+.when-field { display: flex; flex-direction: column; gap: 4px; }
+[data-device="laptop"] .when { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
+[data-device="laptop"] .when .seg { width: 280px; }

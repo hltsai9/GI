@@ -10,9 +10,11 @@ from ..auth import HttpError
 from ..db import connect, execute, marks, one, rows, with_tx
 from ..ledger import Movement, apply_movements
 from ..stock_items import stock_item_id
-from ..timeutil import from_db, iso, now_utc, parse_iso, site_day, to_db
+from ..config import config
+from ..timeutil import from_db, iso, now_utc, parse_iso, site_day, to_db, utc_to_local
 
 DEFAULT_MIN = 2  # RCV-06 (TODO: confirm with the lead)
+BACKDATE_DAYS = 7  # RCV-08: a delivery can be entered up to 7 days late (decided 2026-12-14)
 
 
 class DeliveryLine(BaseModel):
@@ -25,6 +27,9 @@ class DeliveryLine(BaseModel):
 
 class DeliveryInput(BaseModel):
     receivedAt: str | None = None
+    # A back-dated delivery older than a count or correction of the same item asks first (409 "later_counts");
+    # the person confirms by posting again with this set.
+    confirmLaterCounts: bool = False
     note: str | None = Field(default=None, max_length=255)
     lines: list[DeliveryLine] = Field(min_length=1)
 
@@ -38,6 +43,38 @@ def _assert_real_values(conn: Connection, lines: list[DeliveryLine]) -> None:
             raise HttpError(400, "unknown or inactive garment type, color, size or location")
 
 
+def _check_back_dated(conn: Connection, lines: list[DeliveryLine], received_at: datetime, confirmed: bool) -> None:
+    """A back-dated delivery (RCV-08) must not count garments twice.
+    - Before a location's starting count it is refused: the count already includes it (rule 7.8).
+    - Older than a later stock correction or full spot check of the same item, it may or may not be in that count
+      (were the garments on the shelf when counted?), so the person is asked first."""
+    for loc in sorted({l.locationId for l in lines}):
+        sc = one(conn, """SELECT s.as_of, l.code FROM starting_count s JOIN location l ON l.id = s.location_id
+                           WHERE s.location_id = ?""", [loc])
+        if sc and received_at < from_db(sc["as_of"]):
+            when = utc_to_local(from_db(sc["as_of"]), config.SITE_TIMEZONE)[:16]
+            raise HttpError(409, f"this time is before the {sc['code']} starting count ({when}), "
+                                 "which already includes everything on the shelf then")
+    if confirmed:
+        return
+    later = []
+    for l in lines:
+        r = one(conn, """SELECT sc.at, sc.reason, g.name AS garment, c.name AS color, s.code AS size, lo.code AS location
+                           FROM stock_correction sc JOIN stock_item si ON si.id = sc.stock_item_id
+                           JOIN garment_type g ON g.id = si.garment_type_id JOIN color c ON c.id = si.color_id
+                           JOIN size s ON s.id = si.size_id JOIN location lo ON lo.id = si.location_id
+                          WHERE si.garment_type_id = ? AND si.color_id = ? AND si.size_id = ? AND si.location_id = ?
+                            AND sc.reason <> 'starting_count' AND sc.at > ?
+                          ORDER BY sc.at DESC LIMIT 1""",
+                [l.garmentTypeId, l.colorId, l.sizeId, l.locationId, to_db(received_at)])
+        if r:
+            later.append({"item": f"{r['garment']} · {r['color']} · {r['size']} · {r['location']}", "at": iso(from_db(r["at"])),
+                          "reason": r["reason"]})
+    if later:
+        raise HttpError(409, "some of these items were counted or corrected after this delivery time",
+                        {"code": "later_counts", "laterCounts": later})
+
+
 def post_delivery(inp: DeliveryInput, idempotency_key: str, user_id: int, now: datetime | None = None) -> dict:
     """Posts a delivery (RCV-05). The Idempotency-Key makes a retried post return the first result."""
     now = now or now_utc()
@@ -48,8 +85,8 @@ def post_delivery(inp: DeliveryInput, idempotency_key: str, user_id: int, now: d
     received_at = parse_iso(inp.receivedAt) if inp.receivedAt else now
     if received_at > now + timedelta(minutes=5):
         raise HttpError(400, "delivery time is in the future")
-    if now - received_at > timedelta(days=2):
-        raise HttpError(400, "a delivery can be back-dated by at most one day (RCV-08)")
+    if now - received_at > timedelta(days=BACKDATE_DAYS):
+        raise HttpError(400, f"a delivery can be entered up to {BACKDATE_DAYS} days back; fix older ones with Settings › Correct stock (RCV-08)")
 
     merged: dict[tuple, DeliveryLine] = {}  # RCV-02: merge lines for the same item
     for l in inp.lines:
@@ -58,6 +95,8 @@ def post_delivery(inp: DeliveryInput, idempotency_key: str, user_id: int, now: d
 
     def work(conn: Connection) -> dict:
         _assert_real_values(conn, list(merged.values()))
+        if received_at < now - timedelta(minutes=5):
+            _check_back_dated(conn, list(merged.values()), received_at, inp.confirmLaterCounts)
         d = execute(conn, "INSERT INTO delivery (received_at, received_day, created_by, note, idempotency_key) VALUES (?,?,?,?,?)",
                     [to_db(received_at), site_day(received_at), user_id, inp.note, idempotency_key])
         movements, total = [], 0

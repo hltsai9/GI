@@ -5,6 +5,19 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-14
+
+### Receive: enter a late delivery with its real date and time
+- **Asked:** can a past delivery (e.g. last Friday's) be entered with its own date and time?
+- **Decided:** up to **7 days** back; **everyone who receives** can do it; if an item was counted or corrected after that time, GI **warns and lets the person choose** (RCV-08 updated; it was "same day or previous day", and the screen had no date at all).
+- **Changed:** Receive › New delivery has **Received now / Earlier** above the grid. *Earlier* shows a date and time field (Phoenix time); the default is yesterday 06:00. The chosen time is kept with the draft until posted, then goes back to *Received now*. The "Posted" message says when it was received.
+  - Stock goes up straight away; Trends, the Daily grid and History show the delivery on its own day.
+  - **Before the location's starting count:** refused, because the count already includes everything on the shelf.
+  - **Older than a later count or correction of the same item:** before posting, GI lists those items ("Gown · White · XSM · P1, found · Mon 14 Dec") and explains that the count may already include the garments. **Post anyway** or **Cancel**. The server checks the same, so it can't be skipped.
+  - More than 7 days back: refused; the screen points to Settings › Correct stock.
+- Tested: 84 backend tests pass (3 new: 7-day limit and the right day in the ledger; refused before the starting count; asks after a later correction, then posts when confirmed). On an iPhone-sized screen as floor staff: a delivery 3 days back posted; a too-old time blocks posting; the warning listed a corrected item and Post anyway posted it.
+- User guide ("Entering a delivery late") and the URD updated.
+
 ## 2026-12-02
 
 ### Backlog for Azure Boards

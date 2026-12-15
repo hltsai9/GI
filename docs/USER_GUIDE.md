@@ -80,6 +80,15 @@ can go live on different days.
 
 What you type is kept on the phone until you post, even if the page reloads or the connection drops.
 
+**Entering a delivery late** (e.g. Friday's delivery on Monday): above the grid, choose **Earlier** instead of
+*Received now* and set the day and time it really came (Phoenix time, up to 7 days back). Then enter it as usual.
+Stock goes up straight away, and Trends and History show it on the right day.
+- If any of its items were counted or corrected after that time, GI lists them and asks first. If those garments
+  were already on the shelf when they were counted, the count includes them: take them out of the delivery, or
+  tap **Cancel**. Tap **Post anyway** only if they were put away after the count.
+- A time before the location's starting count is refused: that count already includes everything on the shelf.
+- For a delivery more than 7 days old, fix the numbers in *Settings › Correct stock* instead.
+
 ### Fix a delivery — Receive › History
 Open the delivery, tap a wrong quantity and type the right number (**Enter** moves to the next line). Every change is
 listed under the lines ("10 → 12, +2") with what it does to stock; tap **Save correction** once to save them all.
