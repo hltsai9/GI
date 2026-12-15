@@ -136,7 +136,7 @@ def build_app(static_dir: str | Path | None = None) -> FastAPI:
 
     @app.exception_handler(HttpError)
     async def _http_error(_req: Request, e: HttpError):
-        return JSONResponse({"error": e.message}, status_code=e.status)
+        return JSONResponse({**e.extra, "error": e.message}, status_code=e.status)
 
     @app.exception_handler(RequestValidationError)
     async def _invalid(_req: Request, e: RequestValidationError):

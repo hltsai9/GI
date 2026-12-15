@@ -1,11 +1,21 @@
 import { h, state, flash, load, reload } from '../dom.js';
-import { api, fmtNum, fmtToday, fmtWhen, newKey } from '../api.js';
+import { api, fmtNum, fmtToday, fmtWhen, newKey, nowPhoenixLocal, phoenixToIso } from '../api.js';
 import { ph } from '../icons.js';
-import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Msg, PageHead, QtyField, selectAll, Seg, Stepper } from '../ui.js';
+import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Msg, PageHead, QtyField, selectAll, Seg, Sheet, Stepper } from '../ui.js';
 
 const DRAFT_KEY = 'gi.deliveryDraft';
 const FORM_KEY = 'gi.receiveForm'; // the last garment, color, size, location and quantity used on this device
 const MODE_KEY = 'gi.receiveMode'; // 'grid' (size × color grid) or 'lines' (one line at a time)
+const WHEN_KEY = 'gi.deliveryWhen'; // a past "received on" time kept with the draft, or none (= now)
+const BACKDATE_DAYS = 7; // RCV-08: a delivery can be entered up to 7 days late (the server checks the same)
+
+function loadWhen() {
+  try {
+    return localStorage.getItem(WHEN_KEY) || null;
+  } catch {
+    return null;
+  }
+}
 
 function loadDraft() {
   try {
@@ -79,6 +89,13 @@ function NewDelivery({ meta, canPost }) {
   const mode = lineEntry ? chosenMode : 'grid';
   const setMode = (m) => { setModeRaw(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* ignore */ } };
   const [posted, setPosted] = flash('receive.posted');
+  // RCV-08: "Now" or a past time (Phoenix, datetime-local value) for a delivery entered late; kept with the draft.
+  const [when, setWhenRaw] = state('receive.when', loadWhen);
+  const setWhen = (w) => { setWhenRaw(w); try { if (w) localStorage.setItem(WHEN_KEY, w); else localStorage.removeItem(WHEN_KEY); } catch { /* ignore */ } };
+  const minWhen = nowPhoenixLocal(Date.now() - BACKDATE_DAYS * 86400_000), maxWhen = nowPhoenixLocal();
+  const whenOk = !when || (when >= minWhen && when <= maxWhen);
+  // Items counted or corrected after the chosen time: the server asks before posting (they may already be in that count).
+  const [later, setLater] = state('receive.later', null);
   // RCV-07: the draft survives a reload or a dropped connection.
   const setLines = (ls) => {
     setLinesRaw(ls);
@@ -103,25 +120,44 @@ function NewDelivery({ meta, canPost }) {
     setLines(lines.some((l) => same(l, key)) ? lines.map((l) => (same(l, key) ? { ...l, qty: l.qty + qty } : l)) : [{ ...key, qty }, ...lines]);
     setPosted(null);
   };
-  const post = async () => {
+  const post = async (confirmLaterCounts = false) => {
     setBusy(true);
+    setLater(null);
     await attempt('receive', async () => {
       const key = sessionStorage.getItem('gi.postKey') ?? newKey();
       sessionStorage.setItem('gi.postKey', key); // same key on retry → no double post (NFR-06)
       const added = perUnit(lines.map((l) => ({ unit: unitOf(l), qty: l.qty })));
-      await api('/deliveries', { method: 'POST', json: { lines }, headers: { 'Idempotency-Key': key } });
+      const receivedAt = when ? phoenixToIso(when) : undefined;
+      try {
+        await api('/deliveries', { method: 'POST', json: { lines, receivedAt, confirmLaterCounts }, headers: { 'Idempotency-Key': key } });
+      } catch (e) {
+        if (e.status === 409 && e.data?.code === 'later_counts') { setLater(e.data.laterCounts); return; }
+        throw e;
+      }
       sessionStorage.removeItem('gi.postKey');
       setLines([]);
-      setPosted(`${added} added to stock`);
+      setWhen(null);
+      setPosted(`${added} added to stock${receivedAt ? ` · received ${fmtWhen(receivedAt)}` : ''}`);
       reload('/deliveries', '/stock', '/trends');
     });
     setBusy(false);
   };
+  const reasonName = { spot_check: 'spot check', damaged: 'damaged', found: 'found', miscount_at_delivery: 'miscount at delivery', other: 'other' };
 
   return [
     h('div', { class: 'p-body' },
       posted && Msg({ tag: 'Posted', text: posted }),
       ErrorNote(errorOf('receive')),
+      h('div', { class: 'when' },
+        Seg({ label: 'Received', value: when ? 'earlier' : 'now', optStyle: { minHeight: 36, fontSize: 13.5 },
+          onChange: (v) => setWhen(v === 'now' ? null : nowPhoenixLocal(Date.now() - 86400_000).slice(0, 11) + '06:00'),
+          options: [{ value: 'now', label: 'Received now' }, { value: 'earlier', label: 'Earlier' }] }),
+        when && h('label', { class: 'when-field' },
+          h('span', { class: 'small' }, `Received on (Phoenix time, up to ${BACKDATE_DAYS} days back)`),
+          h('input', { class: 'input', type: 'datetime-local', value: when, min: minWhen, max: maxWhen, 'aria-invalid': whenOk ? null : 'true',
+            onInput: (e) => setWhen(e.target.value || null), style: { minHeight: 44 } }),
+          !whenOk && h('span', { class: 'small', style: { color: 'var(--color-accent-2-700)' } },
+            `Choose a time in the last ${BACKDATE_DAYS} days. For an older delivery, fix the numbers in Settings › Correct stock.`))),
       lineEntry && Seg({ label: 'Entry', value: mode, onChange: setMode, optStyle: { minHeight: 36, fontSize: 13.5 },
         options: [{ value: 'grid', label: 'Size × color grid' }, { value: 'lines', label: 'One line at a time' }] }),
       mode === 'grid' ? GridEntry({ meta, form, setForm, lines, setLines, unitOf }) : [
@@ -143,7 +179,16 @@ function NewDelivery({ meta, canPost }) {
     h('div', { class: 'p-foot' },
       h('div', { style: { flex: 1, fontSize: 13, color: 'var(--color-neutral-700)' } },
         `${lines.length} lines`, h('br'), h('span', { style: { fontSize: 17, fontWeight: 600, color: 'var(--color-text)' } }, perUnit(lines.map((l) => ({ unit: unitOf(l), qty: l.qty }))))),
-      h('button', { class: 'btn btn-primary', onClick: post, disabled: !lines.length || busy || !canPost, style: { minHeight: 48, fontSize: 15, padding: '0 22px' } }, busy ? 'Posting…' : 'Post delivery')),
+      h('button', { class: 'btn btn-primary', onClick: () => post(), disabled: !lines.length || busy || !canPost || !whenOk, style: { minHeight: 48, fontSize: 15, padding: '0 22px' } }, busy ? 'Posting…' : 'Post delivery')),
+    later && Sheet({ title: 'Counted after this delivery?', onClose: () => setLater(null), children: [
+      h('div', { class: 'note', style: { fontSize: 14 } },
+        `These were counted or corrected after ${fmtWhen(phoenixToIso(when))}. If the garments from this delivery were already on the shelf then, that count includes them and posting would count them twice: take them out of the delivery first.`),
+      h('div', { style: { display: 'flex', flexDirection: 'column' } }, later.map((x) => h('div', { class: 'line', style: { padding: '6px 0' } },
+        h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { class: 'line-name' }, x.item), h('div', { class: 'line-meta' }, `${reasonName[x.reason] ?? x.reason} · ${fmtWhen(x.at)}`))))),
+      h('div', { style: { display: 'flex', gap: 8, marginTop: 4 } },
+        h('button', { type: 'button', class: 'btn btn-primary', style: { minHeight: 48, flex: 1, fontSize: 15 }, onClick: () => post(true) }, 'Post anyway'),
+        h('button', { type: 'button', class: 'btn btn-secondary', style: { minHeight: 48, flex: 1, fontSize: 15 }, onClick: () => setLater(null) }, 'Cancel')),
+    ] }),
   ];
 }
 

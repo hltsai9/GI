@@ -5,7 +5,30 @@ Requirement IDs (e.g. `ORA-03`) refer to the [URD](./URD.md); open questions are
 
 ---
 
+## 2026-12-14
+
+### Receive: enter a late delivery with its real date and time
+- **Asked:** can a past delivery (e.g. last Friday's) be entered with its own date and time?
+- **Decided:** up to **7 days** back; **everyone who receives** can do it; if an item was counted or corrected after that time, GI **warns and lets the person choose** (RCV-08 updated; it was "same day or previous day", and the screen had no date at all).
+- **Changed:** Receive › New delivery has **Received now / Earlier** above the grid. *Earlier* shows a date and time field (Phoenix time); the default is yesterday 06:00. The chosen time is kept with the draft until posted, then goes back to *Received now*. The "Posted" message says when it was received.
+  - Stock goes up straight away; Trends, the Daily grid and History show the delivery on its own day.
+  - **Before the location's starting count:** refused, because the count already includes everything on the shelf.
+  - **Older than a later count or correction of the same item:** before posting, GI lists those items ("Gown · White · XSM · P1, found · Mon 14 Dec") and explains that the count may already include the garments. **Post anyway** or **Cancel**. The server checks the same, so it can't be skipped.
+  - More than 7 days back: refused; the screen points to Settings › Correct stock.
+- Tested: 84 backend tests pass (3 new: 7-day limit and the right day in the ledger; refused before the starting count; asks after a later correction, then posts when confirmed). On an iPhone-sized screen as floor staff: a delivery 3 days back posted; a too-old time blocks posting; the warning listed a corrected item and Post anyway posted it.
+- User guide ("Entering a delivery late") and the URD updated.
+
 ## 2026-12-02
+
+### Backlog for Azure Boards
+- **Asked:** a list of Product Backlog Items and Tasks, based on these release notes, to add to the company's Azure backlog.
+- **Made:** [docs/backlog/azure-backlog.csv](./backlog/azure-backlog.csv), ready for *Boards › Work items › Import Work Items*, and the same list to read in [docs/backlog/BACKLOG.md](./backlog/BACKLOG.md).
+  - **31 PBIs with 139 Tasks**, grouped by area tags (Foundation, Deployment, Receive, Stock, Trends, Counts, Import, Data quality, Roles, UX, Docs). Each Task is a child of its PBI.
+  - Work already delivered is **Done**. Work the notes name as not built yet is **New / To Do**: Data quality step 2, backend tests in the company pipeline, UX plan phase 2 (2.2–2.4), the Oracle index questions for the DBA, and checking that the first company build serves `/flows/`.
+  - Earlier designs that were later replaced (Node.js backend, nginx, RECTIME bookmarks) are folded into the PBI that replaced them, not listed separately.
+- **Follow-up: date and effort for each task.** Every task now has a **start and finish date** (the Phoenix dates in these notes) and an **effort in hours**. The hours are **estimates** of what a developer would need for the task by hand; the real time was not tracked. Total: 647 h done, 42 h open.
+  - CSV columns for Tasks: Start Date, Finish Date, Original Estimate, Completed Work, Remaining Work. For PBIs: the date span, and Effort = the total hours of its tasks.
+  - The date and effort are also written in each item's Description, so they survive if a column has to be dropped because the company's process doesn't have that field.
 
 ### Receive › History: type the right quantity
 - **Asked for:** fixing a delivery should work like the other grids: type the number, not tap − / +.

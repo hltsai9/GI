@@ -160,4 +160,8 @@ export const fmtToday = (d = new Date()) => {
   return `${p.weekday} ${p.day} ${p.month}`;
 };
 /** "Fri 2 Oct, 06:40" in site time. */
+// Site time is Phoenix (UTC−7 all year, no daylight saving), so a local time converts with a fixed offset.
+export const phoenixToIso = (local) => new Date(`${local}:00-07:00`).toISOString();
+/** A time as the value of a datetime-local field, in Phoenix time ("2026-12-15T06:40"); default now. */
+export const nowPhoenixLocal = (ms = Date.now()) => new Date(ms - 7 * 3600_000).toISOString().slice(0, 16);
 export const fmtWhen = (iso) => `${fmtToday(new Date(iso))}, ${fmtClock(iso)}`;

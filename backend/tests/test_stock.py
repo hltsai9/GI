@@ -127,3 +127,41 @@ def test_several_minimums_in_one_save(ids):
     with connect() as conn:
         assert one(conn, "SELECT min_qty FROM stock_item WHERE id = ?", [item["LG"]])["min_qty"] == 12
     assert c.put("/api/stock/minimums", json={"items": [{"stockItemId": item["LG"], "min": 0}]}, headers={"x-dev-user": "dev-lead"}).status_code == 400
+
+
+def test_back_dated_delivery_up_to_seven_days(ids):
+    # RCV-08 (2026-12-15): up to 7 days back; it lands on its own day in the ledger.
+    post_delivery(DeliveryInput(receivedAt="2026-11-14T14:00:00Z", lines=[line(ids, 30)]), "d1", user_id("dev-floor"), NOW)
+    assert on_hand("GOWN", "White", "LG", "P1") == 30
+    with connect() as c:
+        assert str(one(c, "SELECT day FROM ledger_entry WHERE kind = 'delivery'")["day"]) == "2026-11-14"  # type: ignore[index]
+    with pytest.raises(HttpError, match="7 days"):
+        post_delivery(DeliveryInput(receivedAt="2026-11-13T18:00:00Z", lines=[line(ids, 30)]), "d2", user_id("dev-floor"), NOW)
+    assert violations() == []
+
+
+def test_back_dated_delivery_before_the_starting_count_is_refused(ids):
+    save_starting_count(StartingCountInput(locationId=ids["loc"]["P1"], asOf="2026-11-18T13:00:00Z", counts=[]), user_id(), NOW)
+    with pytest.raises(HttpError, match="P1 starting count"):
+        post_delivery(DeliveryInput(receivedAt="2026-11-17T14:00:00Z", lines=[line(ids, 30)]), "d1", user_id("dev-floor"), NOW)
+    # the other location has no starting count yet, and a time after it is fine
+    post_delivery(DeliveryInput(receivedAt="2026-11-17T14:00:00Z", lines=[line(ids, 5, loc="P2")]), "d2", user_id("dev-floor"), NOW)
+    post_delivery(DeliveryInput(receivedAt="2026-11-18T14:00:00Z", lines=[line(ids, 5)]), "d3", user_id("dev-floor"), NOW)
+    assert on_hand("GOWN", "White", "LG", "P1") == 5
+
+
+def test_back_dated_delivery_older_than_a_correction_asks_first(ids):
+    earlier = datetime(2026, 11, 18, 21, 0, tzinfo=timezone.utc)
+    save_correction(CorrectionInput(reason="found", locationId=ids["loc"]["P1"], items=[
+        CountLine(garmentTypeId=ids["type"]["GOWN"], colorId=ids["color"]["White"], sizeId=ids["size"]["LG"], qty=12)]), user_id(), earlier)
+    inp = DeliveryInput(receivedAt="2026-11-17T14:00:00Z", lines=[line(ids, 30), line(ids, 4, "MED")])
+    with pytest.raises(HttpError) as e:
+        post_delivery(inp, "d1", user_id("dev-floor"), NOW)
+    assert e.value.status == 409 and e.value.extra["code"] == "later_counts"
+    assert [x["item"] for x in e.value.extra["laterCounts"]] == ["Gown · White · LG · P1"]
+    assert on_hand("GOWN", "White", "LG", "P1") == 12  # nothing posted
+    post_delivery(inp.model_copy(update={"confirmLaterCounts": True}), "d1", user_id("dev-floor"), NOW)
+    assert on_hand("GOWN", "White", "LG", "P1") == 42
+    # a delivery after the correction needs no confirmation
+    post_delivery(DeliveryInput(receivedAt="2026-11-19T14:00:00Z", lines=[line(ids, 1)]), "d2", user_id("dev-floor"), NOW)
+    assert violations() == []

@@ -1,5 +1,5 @@
 import { h, state, flash, load, reload } from '../dom.js';
-import { api, apiUpload, authHeaders, DEMO, DEV_USERS, demoFetch, fmtNum, fmtWhen, unlockAdmin } from '../api.js';
+import { api, apiUpload, authHeaders, DEMO, demoFetch, DEV_USERS, fmtNum, fmtWhen, nowPhoenixLocal, phoenixToIso, unlockAdmin } from '../api.js';
 import { ph } from '../icons.js';
 import { attempt, ConfirmButton, Dropdown, ErrorNote, errorOf, GIcon, GridHead, Help, HelpAs, Msg, PageHead, selectAll, Seg, Warn } from '../ui.js';
 
@@ -182,9 +182,6 @@ function CorrectStock(meta, canEdit) {
   ];
 }
 
-// Site time is Phoenix (UTC−7 all year, no daylight saving), so a local time converts with a fixed offset.
-const phoenixToIso = (local) => new Date(`${local}:00-07:00`).toISOString();
-const nowPhoenixLocal = () => new Date(Date.now() - 7 * 3600_000).toISOString().slice(0, 16);
 
 /** Starting count (ADJ-05) or a full spot check that also clears the unregistered count (DQ-06). */
 function FullCount(meta, canEdit, isAdmin) {
